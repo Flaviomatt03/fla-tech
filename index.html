@@ -816,6 +816,13 @@ html[data-rx=doom3] .shape .nm{font:700 11px var(--tfont);letter-spacing:.2em;co
 .hl.rec{background:var(--panel2);border-left:3px solid var(--green);line-height:1.6}.hrb{width:100%;border:0;border-radius:12px;background:var(--panel);color:inherit;font:700 14px var(--sans);padding:12px;cursor:pointer;margin-bottom:10px}
 .hl.stat{background:transparent;border:0;padding:0 12px 6px;color:var(--green);font-size:12px;font-weight:700}
 .hl.dlg{border-left:3px solid #8b9bd6;font-style:italic}.hl.atm{background:transparent;color:var(--dim);font-style:italic;padding:4px 12px;margin-bottom:2px}.hl.ev em{color:var(--dim)}
+.hz.hw0::before{border-color:#8d5a2b;background:#8d5a2b77;animation:hgq .3s infinite alternate}@keyframes hgq{from{transform:translate(-2px,0)}to{transform:translate(2px,1px)}}
+.hz.hw1::before{border-color:#ff5a1f;background:radial-gradient(circle,#ffd54acc,#ff5a1f99);animation:hgfi .45s infinite alternate}@keyframes hgfi{from{filter:brightness(1);transform:scale(1)}to{filter:brightness(1.5);transform:scale(1.07)}}
+.hz.hw2::before{border-color:#e7c41a;background:repeating-radial-gradient(circle at 30% 30%,#e7c41a99 0 3px,transparent 3px 9px);animation:hgsw 1.2s linear infinite}@keyframes hgsw{to{transform:rotate(360deg)}}
+.hz.hw3::before{border-color:#666;background:#66666699;animation:hgq .18s infinite alternate}
+.hz.hw4::before{border-color:#9bd13a;background:radial-gradient(circle,#c7e25aaa,#4a7d2a99);animation:hgfo 1.8s ease-in-out infinite alternate}@keyframes hgfo{to{opacity:.45;transform:scale(1.14)}}
+.hz.cz::before{animation:hgcz 1.4s ease-out}@keyframes hgcz{0%{background:#ff000099;box-shadow:0 0 0 0 #c0392b;transform:scale(.6)}100%{box-shadow:0 0 0 60px #c0392b00;transform:scale(1)}}
+.hmap.shk{animation:hgsk .8s ease-out}@keyframes hgsk{0%{box-shadow:inset 0 0 70px 22px #ff2b2bcc;transform:translate(0,0)}15%{transform:translate(-5px,3px)}30%{transform:translate(5px,-3px)}45%{transform:translate(-3px,2px)}60%{transform:translate(2px,-1px)}100%{box-shadow:inset 0 0 0 0 #ff2b2b00;transform:translate(0,0)}}
 </style>
 </head>
 <body>
@@ -2948,7 +2955,7 @@ const DDEF=[["Ti aspettavo.","Fai pure. Poi tocca a te."],["Non farlo... ti scon
 const hgPx=(lat,lon)=>{const n=256*2**HZM,s=Math.sin(lat*Math.PI/180);return[(lon+180)/360*n,(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n]};
 const HC0=hgPx(HLAT,HLON);
 const HZP=HZ.map(z=>{const p=hgPx(HLAT+z.dn/111320,HLON+z.de/82200);return[Math.round(p[0]-HC0[0]+HW/2),Math.round(p[1]-HC0[1]+HW/2)]});
-const HG={g:lget("flat_hgs2")||null,c:lget("flat_hgc")||null,tab:"map",auto:0,sub:""};
+const HG={snd:lget("flat_hgsnd")!==false,g:lget("flat_hgs2")||null,c:lget("flat_hgc")||null,tab:"map",auto:0,sub:""};
 const hgSave=()=>{try{lset("flat_hgs2",HG.g)}catch{}};
 const hgHue=(t,n)=>Math.round((t.d-1)*360/n);
 const hgFog=()=>HG.g.T.some(t=>t.h&&t.a);
@@ -2996,6 +3003,24 @@ function hgArrive(t){const G=HG.g;t.mem[t.z]=(t.mem[t.z]||0)+1;
   if(ix>=0){const o=G.T[tp.splice(ix,1)[0]];t.hp-=20+hgR()*25;hgL("ev",hgF(hgT("tn",X.trapon),o,t,"",t.z),t.z,[o.id,t.id]);if(t.hp<=0){hgKill(t,o,hgF("{b} muore dissanguinato a {z}, nella trappola di {a}.",o,t,"",t.z));return}}
   const am=G.T.find(x=>x.a&&x.amb>0&&x.z===t.z&&x!==t&&!(x.g&&x.g===t.g));
   if(am&&t.a){am.amb=0;hgL("ev",hgF(hgT("ah",X.ambhit),am,t,"",t.z),t.z,[am.id,t.id]);hgFight(am,t,true)}}
+/* ---------- effetti: suoni e animazioni ---------- */
+let HAC=null;
+const hgAc=()=>{try{if(!HAC)HAC=new(window.AudioContext||window.webkitAudioContext)();if(HAC.state==="suspended")HAC.resume();return HAC}catch{return null}};
+function hgBoom(d,v){const ac=hgAc();if(!ac)return;const t=ac.currentTime+(d||0),V=v||1;
+  const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(30,t+0.55);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.9*V,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+1);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+1.05);
+  const n=Math.floor(ac.sampleRate*0.3),buf=ac.createBuffer(1,n,ac.sampleRate),dt=buf.getChannelData(0);for(let i=0;i<n;i++)dt[i]=(Math.random()*2-1)*(1-i/n);
+  const s=ac.createBufferSource();s.buffer=buf;const ng=ac.createGain();ng.gain.setValueAtTime(0.55*V,t);ng.gain.exponentialRampToValueAtTime(0.0001,t+0.3);const f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=800;s.connect(f);f.connect(ng);ng.connect(ac.destination);s.start(t)}
+function hgTone(fr,d,len,type,v){const ac=hgAc();if(!ac)return;const t=ac.currentTime+d,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(fr,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+len);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+len+0.05)}
+function hgSound(f){
+  if(HG.snd===false)return;
+  if(f.horn){hgTone(220,0,0.35,"sawtooth",0.25);hgTone(165,0.4,0.5,"sawtooth",0.25)}
+  if(f.close!=null){hgTone(392,0,1.4,"triangle",0.4);hgTone(196,0,1.6,"sine",0.4)}
+  if(f.hit)hgBoom(0.1,0.6);
+  if(f.cn){for(let i=0;i<Math.min(f.cn,5);i++)hgBoom(0.2+i*0.6);try{navigator.vibrate&&navigator.vibrate([250])}catch{}}}
+function hgVis(f){
+  const m=$("#hmap");
+  if(f.cn&&m){m.classList.remove("shk");void m.offsetWidth;m.classList.add("shk");setTimeout(()=>m.classList.remove("shk"),900)}
+  if(f.close!=null){const e=document.querySelector('[data-hz="'+f.close+'"]');if(e){e.classList.add("cz");setTimeout(()=>e.classList.remove("cz"),1500)}}}
 function hgBot(t){
   const G=HG.g,day=Math.floor(G.r/4)+1,T=G.T,here=T.filter(x=>x.a&&x.z===t.z&&x!==t);
   const al=here.filter(x=>t.g&&x.g===t.g),foes=here.filter(x=>!(t.g&&x.g===t.g)),open=HADJ[t.z].filter(i=>!G.zc.includes(i));
@@ -3069,9 +3094,9 @@ function hgRecap(){
 function hgRound(){
   const G=HG.g;if(G.over)return;
   const r=G.r,day=Math.floor(r/4)+1,ph=r%4;
-  hgL("hdr","Giorno "+day+" · "+PHN[ph],null,null,true);G.fz=[];
-  if(ph===0&&day>=4){const open=HZ.map((_,i)=>i).filter(i=>!G.zc.includes(i)&&i!==0);if(open.length>2){const zi=open.sort((a,b)=>hgD(b,0)-hgD(a,0))[0];G.zc.push(zi);hgEv({t:"close",z:zi});hgL("sys","I Gamemaker chiudono <b>"+HZ[zi].s+"</b>: chi resta lì dentro non esce vivo.",zi,null,true)}}
-  if(G.haz){const h=G.haz;G.haz=null;const ht=HHAZ[h.t];let n=0;hgEv({t:"haz",z:h.z,h:h.t});G.T.filter(x=>x.a&&x.z===h.z).forEach(x=>{x.hp-=30+hgR()*45;n++;if(x.hp<=0)hgKill(x,null,hgF(hgT("hd"+h.t,ht.dm),null,x,"",h.z))});if(!n)hgL("sys",ht.a+" ha colpito <i>"+esc(HZ[h.z].s)+"</i>, ma non c'era nessuno.",h.z,null)}
+  hgL("hdr","Giorno "+day+" · "+PHN[ph],null,null,true);G.fz=[];HG.fx={};
+  if(ph===0&&day>=4){const open=HZ.map((_,i)=>i).filter(i=>!G.zc.includes(i)&&i!==0);if(open.length>2){const zi=open.sort((a,b)=>hgD(b,0)-hgD(a,0))[0];G.zc.push(zi);HG.fx.close=zi;hgEv({t:"close",z:zi});hgL("sys","I Gamemaker chiudono <b>"+HZ[zi].s+"</b>: chi resta lì dentro non esce vivo.",zi,null,true)}}
+  if(G.haz){const h=G.haz;G.haz=null;const ht=HHAZ[h.t];let n=0;if(G.T.some(x=>x.h&&x.a&&x.z===h.z))HG.fx.hit=1;hgEv({t:"haz",z:h.z,h:h.t});G.T.filter(x=>x.a&&x.z===h.z).forEach(x=>{x.hp-=30+hgR()*45;n++;if(x.hp<=0)hgKill(x,null,hgF(hgT("hd"+h.t,ht.dm),null,x,"",h.z))});if(!n)hgL("sys",ht.a+" ha colpito <i>"+esc(HZ[h.z].s)+"</i>, ma non c'era nessuno.",h.z,null)}
   G.T.filter(t=>t.a&&t.h).forEach(t=>hgL("atm",PHT[ph]+" "+hgT("zf"+t.z,HZF[t.z]),t.z,[t.id]));
   const plans={};
   G.T.filter(t=>t.a).forEach(t=>{
@@ -3083,11 +3108,11 @@ function hgRound(){
   G.T.filter(t=>t.a&&G.zc.includes(t.z)).forEach(t=>{t.hp-=35;if(t.hp<=0)hgKill(t,null,"<b>"+esc(t.n)+"</b> è rimasto in una zona chiusa e non ne è uscito.")});
   if(ph>=2){const seen=new Set();G.T.filter(t=>t.a&&t.g).forEach(t=>{const k=t.g+":"+t.z;if(seen.has(k))return;const al=G.T.filter(x=>x.a&&x.g===t.g&&x.z===t.z);if(al.length>=2&&hgR()<0.45){seen.add(k);const s=hgSh(al);hgDlg(s[0],s[1],0,t.z)}})}
   if(ph===1)G.T.filter(t=>t.a).forEach(t=>{if(hgR()<Math.min(0.28,0.03+t.pop)){const g=hgP(HGIFT);hgEv({t:"gift",a:t.id});hgL("sp",hgF(hgT("sp",X.sp),t,null,g[0]),t.z,[t.id]);if(g[1]==="w")t.w=100;else if(g[1]==="f")t.f=100;else if(g[1]==="h")t.hp=Math.min(100,t.hp+45);else t.wp=Math.max(t.wp,+g[1][1])}});
-  if(hgR()<0.22&&r>=3){const oz=HZ.map((_,i)=>i).filter(i=>!G.zc.includes(i)),z=hgP(oz),t=Math.floor(hgR()*HHAZ.length);G.haz={z,t};hgL("sys","<b>⚠</b> "+hgF(hgT("ha"+t,HHAZ[t].an),null,null,"",z),z,null,true)}
+  if(hgR()<0.22&&r>=3){const oz=HZ.map((_,i)=>i).filter(i=>!G.zc.includes(i)),z=hgP(oz),t=Math.floor(hgR()*HHAZ.length);G.haz={z,t};HG.fx.horn=1;hgL("sys","<b>⚠</b> "+hgF(hgT("ha"+t,HHAZ[t].an),null,null,"",z),z,null,true)}
   G.T.filter(t=>t.a).forEach(t=>{t.hid=false;if(t.amb>0)t.amb--;t.f-=4;t.w-=6;if(t.w<=0){t.w=0;t.hp-=12;if(t.hp<=0)hgKill(t,null,"<b>"+esc(t.n)+"</b> muore di sete, la lingua gonfia e le labbra spaccate.")}
     if(t.a&&t.f<=0){t.f=0;t.hp-=6;if(t.hp<=0)hgKill(t,null,"<b>"+esc(t.n)+"</b> muore di fame, ridotto pelle e ossa.")}
     if(t.a&&t.f>55&&t.w>55)t.hp=Math.min(100,t.hp+3)});
-  const dd=G.T.filter(t=>!t.a&&t.dd===r).length;if(dd)hgL("sys","🔔 "+(dd===1?hgT("can",["Un colpo di cannone rimbomba tra i vicoli.","Un colpo di cannone: qualcuno è caduto.","Il cannone tuona una volta, e il paese ammutolisce."]):dd+" colpi di cannone, uno dopo l'altro.")+"",null,null,true);
+  const dd=G.T.filter(t=>!t.a&&t.dd===r).length;if(dd)HG.fx.cn=dd;if(dd)hgL("sys","🔔 "+(dd===1?hgT("can",["Un colpo di cannone rimbomba tra i vicoli.","Un colpo di cannone: qualcuno è caduto.","Il cannone tuona una volta, e il paese ammutolisce."]):dd+" colpi di cannone, uno dopo l'altro.")+"",null,null,true);
   const al=G.T.filter(t=>t.a);
   if(al.length<=1){G.over=true;G.win=al[0]||null;hgL("sys",al[0]?"<b>"+esc(al[0].n)+"</b> (Distretto "+al[0].d+") è l'ultimo sopravvissuto. Soriano ha il suo vincitore.":"Nessun sopravvissuto. Soriano resta vuota.",null,null,true)}
   if(G.over||ph===3){hgRecap();const r0=(day-1)*4;G.log.forEach(l=>{if(l.r>=r0)l.v=1});hgSnap()}
@@ -3102,7 +3127,7 @@ function hgMapHtml(){
   return'<div class="hmap" id="hmap"><div class="hmi" id="hmi" style="width:'+HW+'px;height:'+HW+'px">'+tl+zs+'</div></div><div class="hatt">Mappa © OpenStreetMap · posizioni dei luoghi approssimate</div>'}
 function hgZoneUpd(){const G=HG.g,fz=HG.pf||[];HG.pf=null;
   HZ.forEach((z,i)=>{const e=document.querySelector('[data-hz="'+i+'"]');if(!e)return;const cl=G.zc.includes(i),hz=G.haz&&G.haz.z===i;
-    e.className='hz'+(cl?' cl':'')+(hz?' hw':'')+(i===0?' cn':'')+(fz.includes(i)?' fl':'');
+    e.className='hz'+(cl?' cl':'')+(hz?' hw hw'+G.haz.t:'')+(i===0?' cn':'')+(fz.includes(i)?' fl':'');
     e.firstChild.textContent=z.s+(cl?' ✕':'')+(hz?' ⚠':'')});}
 function hgMarkers(){
   const G=HG.g,mi=$('#hmi');if(!mi)return;const V={};G.T.forEach(t=>{V[t.id]=hgView(t)});const by={};G.T.forEach(t=>{const v=V[t.id];if(v.a)(by[v.z]=by[v.z]||[]).push(t)});
@@ -3132,10 +3157,10 @@ function hgPanel(){
     return h+'</div>'}
   return'<div class="hpan"><div class="hch"><button class="hbig" data-hg="next">▶ Turno successivo</button><button class="hbig a'+(HG.auto?' on':'')+'" data-hg="auto">⏩ Auto</button></div></div>'}
 function hgPaint(){
-  const e=$('#hgw');if(!e)return;const G=HG.g,al=G.T.filter(t=>hgView(t).a).length;
+  const e=$('#hgw');if(!e)return;const fx=HG.fx;HG.fx=null;if(fx)hgSound(fx);const G=HG.g,al=G.T.filter(t=>hgView(t).a).length;
   $('#hgh').innerHTML='<div class="hgt"><span>Giorno '+(Math.floor(G.r/4)+1)+' · '+PHN[G.r%4]+'</span><span>In vita <b>'+al+'</b>'+(hgFog()?'*':'')+'/'+G.T.length+'</span><span>Zone chiuse '+G.zc.length+'</span></div><div class="mseg">'+[['map','Mappa'],['log','Eventi'],['tr','Tributi']].map(x=>'<button data-hg="tab" data-u="'+x[0]+'" class="'+(HG.tab===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>';
   const b=$('#hgb');
-  if(HG.tab==='map'){if(!$('#hmap')){b.innerHTML=hgMapHtml();const m=$('#hmap');m.scrollLeft=Math.max(0,HZP[0][0]-m.clientWidth/2+30);m.scrollTop=Math.max(0,HZP[0][1]-m.clientHeight/2)}hgZoneUpd();hgMarkers()}
+  if(HG.tab==='map'){if(!$('#hmap')){b.innerHTML=hgMapHtml();const m=$('#hmap');m.scrollLeft=Math.max(0,HZP[0][0]-m.clientWidth/2+30);m.scrollTop=Math.max(0,HZP[0][1]-m.clientHeight/2)}hgZoneUpd();hgMarkers();if(fx)hgVis(fx)}
   else if(HG.tab==='log'){const grp={};G.log.forEach(l=>{if(!l.v)return;const q=grp[l.r]||(grp[l.r]={h:'',e:[]});if(l.k==='hdr')q.h=l.txt;else q.e.push(l)});b.innerHTML='<div class="hlog">'+Object.keys(grp).sort((x,y)=>y-x).map(r=>'<div class="hlh">'+(grp[r].h||'Inizio')+'</div>'+grp[r].e.map(l=>'<div class="hl '+l.k+'">'+l.txt+'</div>').join('')).join('')+'</div>'}
   else{const fg=hgFog();b.innerHTML='<div class="mlist">'+G.T.slice().sort((x,y)=>(hgView(y).a-hgView(x).a)||(hgView(y).k-hgView(x).k)).map(t=>{const v=hgView(t),live=!fg||t.h;return'<div class="htr'+(v.a?'':' dead')+'"><i class="hm" style="background:hsl('+hgHue(t,G.nd)+' 65% 48%);position:static;transform:none">'+t.d+'</i><span class="mt"><b>'+esc(t.n)+(t.h?' 👤':'')+' <small style="font-weight:600">'+TRN[t.tr]+'</small></b><small>'+(v.a?esc(HZ[v.z].s)+' · '+v.k+' uccisioni':'† '+(v.by?'ucciso da '+esc(v.by):esc((v.cs||'').slice(0,60)))+' · '+v.k+' uccisioni')+'</small></span>'+(v.a&&live?'<span class="hst">'+hgBar('V',t.hp)+hgBar('C',t.f)+hgBar('A',t.w)+'</span>':'')+'</div>'}).join('')+'</div>'+(fg?'<div class="hatt">* Le informazioni sugli altri si aggiornano a fine giornata.</div>':'')}
   $('#hgp').innerHTML=hgPanel()+(G.log.some(l=>l.k==='rec')?'<button class="hrb" data-hg="rec">📜 Cronaca dei giorni</button>':'')}
@@ -3151,13 +3176,14 @@ function hgSetup(){
     try{lset('flat_hgc',c)}catch{}}}
 function showHG(){
   if(!HG.g)return hgSetup();
-  $('#root').innerHTML='<header class="top"><button class="pill" data-gb="1">‹ Giochi</button><div class="ttl">Hunger Games</div><div class="hbtns"><button class="pill" data-hg="setup">Nuova</button></div></header><div class="mus hgm"><div id="hgw"><div id="hgh"></div><div id="hgb"></div><div id="hgp"></div></div></div>';
+  $('#root').innerHTML='<header class="top"><button class="pill" data-gb="1">‹ Giochi</button><div class="ttl" style="font-size:19px;white-space:nowrap">Hunger Games</div><div class="hbtns"><button class="pill" data-hg="snd">'+(HG.snd===false?'🔇':'🔊')+'</button><button class="pill" data-hg="setup">Nuova</button></div></header><div class="mus hgm"><div id="hgw"><div id="hgh"></div><div id="hgb"></div><div id="hgp"></div></div></div>';
   HG.sub='';HG.tab=HG.tab||'map';
   const R=$('#root');R.oninput=null;
   R.onclick=e=>{const g=e.target.closest('[data-gb]');if(g){clearInterval(HG.auto);HG.auto=0;return showGames()}
     const z=e.target.closest('[data-hz]');if(z&&!e.target.closest('[data-hg]')){const i=+z.dataset.hz,ts=HG.g.T.filter(t=>{const v=hgView(t);return v.a&&v.z===i});openSheet('<h3 style="margin:0 0 6px;font-size:20px">'+esc(HZ[i].n)+'</h3><p class="hsub">'+(HG.g.zc.includes(i)?'Zona chiusa. ':'')+'Cibo: '+['scarso','discreto','abbondante'][HZ[i].f]+' · Acqua: '+(HZ[i].w?'sì':'no')+''+'</p><p>'+(ts.length?ts.map(t=>'<b>'+esc(t.n)+'</b> (D'+t.d+')').join(', '):'Nessuno qui.')+'</p>');return}
     const b=e.target.closest('[data-hg]');if(!b)return;const m=b.dataset.hg,G=HG.g;
     if(m==='tab'){HG.tab=b.dataset.u;hgPaint()}
+    else if(m==='snd'){HG.snd=HG.snd===false;try{lset('flat_hgsnd',HG.snd)}catch{}b.textContent=HG.snd?'🔊':'🔇';if(HG.snd)hgBoom(0,0.5)}
     else if(m==='setup'){clearInterval(HG.auto);HG.auto=0;if(Date.now()-(HG.cf||0)<4000){HG.g=null;try{lset('flat_hgs2',null)}catch{}hgSetup()}else{HG.cf=Date.now();toast('Tocca ancora Nuova per abbandonare la partita')}}
     else if(m==='new'){HG.g=null;try{lset('flat_hgs2',null)}catch{}hgSetup()}
     else if(m==='next'){hgRound();hgPaint()}
@@ -3272,7 +3298,7 @@ async function moveCommand(raw){
   if(!w.d)return'Per una task dimmi il giorno di scadenza.';
   const x=a.o.x;commit('task','[data-hl="t-'+x.id+'"]',()=>{x.due=w.d;tkPut(x);if($('#tkb'))paintTk()});
   return'Scadenza della task "'+x.t+'": '+tkDue(w.d).toLowerCase()+'.'}
-document.getElementById('vtag').textContent='v131'+(window.FLAAndroid&&FLAAndroid.ver?' · L'+FLAAndroid.ver():'');
+document.getElementById('vtag').textContent='v132'+(window.FLAAndroid&&FLAAndroid.ver?' · L'+FLAAndroid.ver():'');
 /* ---------- Parla con me (dall'hub) ---------- */
 /* ---------- cervello: impara le parole che gli insegni ---------- */
 let MEM=lget('flat_mem')||[],BR=lget('flat_brain')||[],brainPend='',brTs=lget('flat_brain_ts')||0,brT=null,brSync='off';
