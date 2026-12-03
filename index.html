@@ -265,6 +265,17 @@ html[data-theme=dark] .pd.s1{background:var(--beige);border-color:var(--beige)}
 .atile svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .t-chatgpt{background:#cfe9df}.t-giochi{background:#f2d675}.t-playstore{background:#c9e8d6}.t-calcolatrice{background:#d9d4ee}.t-sveglia{background:#f6d6b8}.t-fantacalcio{background:#b9e0a8}.t-whatsapp{background:#bfe6cf}.t-instagram{background:#f5c3d3}.t-chrome{background:#c3dcf3}.t-rubrica{background:#f8dca8}.t-galleria{background:#e0cff5}.t-camera{background:#d4d4dc}.t-chat{background:#bfe9e3}.t-note{background:#fbe9a6}.t-impostazioni{background:#cfd8e3}.t-intesa{background:#f7cfa8}.t-claude{background:#f0c9b4}.t-gmail{background:#f6c9c4}.t-youtube{background:#f5c2c0}.t-tiktok{background:#e8c9e0}.t-lavoro{background:#cfe3ef}
 .ahint{color:var(--dim);font-size:12.5px;text-align:center;margin-top:18px;line-height:1.5}
+.t-x{background:#d4d4dc}
+.calc{flex:1;display:flex;flex-direction:column;max-width:440px;margin:0 auto;width:100%;padding:4px 16px calc(18px + env(safe-area-inset-bottom));min-height:0;user-select:none;-webkit-user-select:none}
+.cdisp{flex:1;min-height:120px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;padding:10px 8px 18px;overflow:hidden}
+.cexp{font-size:19px;color:var(--dim);min-height:26px;text-align:right;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cres{font:800 60px/1.1 var(--sans);letter-spacing:-.02em;max-width:100%;text-align:right;overflow:hidden;white-space:nowrap}
+.ckeys{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.ckeys button{aspect-ratio:1/.86;border-radius:26px;border:1px solid var(--line);background:var(--panel);color:var(--tx);font:700 25px var(--sans);cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.08);transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.ckeys button:active{transform:scale(.92);transition-duration:.08s}
+.ckeys .cfn{background:var(--panel2);color:var(--dim)}
+.ckeys .cop{background:var(--lilac);color:var(--lilac-d);border-color:transparent}
+.ckeys .ceq{background:var(--green);color:#06281a;border-color:transparent}
 #appwrap.peach.on{background:linear-gradient(180deg,color-mix(in srgb,#f3b58a 38%,var(--bg)) 0,var(--bg) 360px)}
 .up{width:calc(var(--s)*.46);height:calc(var(--s)*.46);border-radius:50%;background:var(--panel2);color:var(--dim);box-shadow:0 6px 16px rgba(0,0,0,.12)}.up svg{width:56%;height:56%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.up.spin svg{animation:gspin .8s linear infinite}@keyframes gspin{to{transform:rotate(360deg)}}
 .mu{width:calc(var(--s)*.62);height:calc(var(--s)*.62);background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--green) 70%,#fff) 0,var(--green) 60%);color:#06281a;font-size:12.5px;box-shadow:var(--shadow);gap:3px;align-content:center;justify-items:center}
@@ -1016,7 +1027,7 @@ function showPinSet(){
   $('#pf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),a=String(f.get('a')),b=String(f.get('b'));
     if(a!==b){$('#pe').textContent='I due PIN sono diversi.';return}
     if(!/^[0-9]{4,8}$/.test(a)){$('#pe').textContent='Servono da 4 a 8 cifre.';return}
-    try{const r=await rpc('set_pin',{new_pin:a});if(r==='ok')startApp();else $('#pe').textContent='Impossibile salvare il PIN ('+r+').'}catch(x){$('#pe').textContent=x.message}};
+    try{const r=await rpc('set_pin',{new_pin:a});if(r==='ok'){pinEnroll(a);startApp()}else $('#pe').textContent='Impossibile salvare il PIN ('+r+').'}catch(x){$('#pe').textContent=x.message}};
 }
 function showPinAsk(msg){
   $('#root').innerHTML=`<div class="auth">${backBtn}<h1>PIN</h1><p>Inserisci il tuo PIN numerico.</p>
@@ -1026,7 +1037,7 @@ function showPinAsk(msg){
   $('#lo').onclick=logout;
   $('#pf').onsubmit=async e=>{e.preventDefault();const a=String(new FormData(e.target).get('a'));
     try{const r=await rpc('verify_pin',{pin:a});
-      if(r==='ok')startApp();
+      if(r==='ok'){pinEnroll(a);startApp()}
       else if(r==='locked')$('#pe').textContent='Troppi tentativi: riprova tra 15 minuti.';
       else $('#pe').textContent='PIN errato.';
     }catch(x){if(x.message==='auth')showLogin();else $('#pe').textContent=x.message}};
@@ -2315,7 +2326,7 @@ const APPL={whatsapp:{n:'WhatsApp',re:/whats ?app|watsapp|zap/,a:'intent://send/
  playstore:{n:'Play Store',re:/play ?store|google play|\bplay\b/,pk:['com.android.vending'],a:'intent://play.google.com/store#Intent;scheme=https;package=com.android.vending;S.browser_fallback_url='+encodeURIComponent('https://play.google.com/store')+';end',w:'https://play.google.com/store'},
  gmail:{n:'Gmail',re:/g ?mail|posta|e-?mail/,pk:['com.google.android.gm'],a:'intent://mail.google.com/#Intent;scheme=https;package=com.google.android.gm;S.browser_fallback_url='+encodeURIComponent('https://mail.google.com/')+';end',w:'https://mail.google.com/'},
  claude:{n:'Claude',re:/\bclaude\b/,a:'intent://claude.ai/#Intent;scheme=https;package=com.anthropic.claude;S.browser_fallback_url='+encodeURIComponent('https://claude.ai/')+';end',w:'https://claude.ai/'}};
-function launchApp(id){const x=APPL[id];if(!x)return;if(window.FLAAndroid){if(x.pk&&typeof FLAAndroid.openPkgs==='function')FLAAndroid.openPkgs(id,x.pk.join(','));else FLAAndroid.openApp(id);return}const an=/Android/i.test(navigator.userAgent),u=an?(x.a||x.w):x.w;if(!u){toast(an?'Serve il launcher per aprire '+x.n:'Disponibile solo sul telefono');return}location.href=u}
+function launchApp(id){if(id==='calcolatrice')return showCalc();const x=APPL[id]||HAPPL[id];if(!x)return;if(window.FLAAndroid){if(x.pk&&typeof FLAAndroid.openPkgs==='function')FLAAndroid.openPkgs(id,x.pk.join(','));else FLAAndroid.openApp(id);return}const an=/Android/i.test(navigator.userAgent),u=an?(x.a||x.w):x.w;if(!u){toast(an?'Serve il launcher per aprire '+x.n:'Disponibile solo sul telefono');return}location.href=u}
 const APPIC={gmail:'<svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6.5L20.5 7"/></svg>',whatsapp:'<svg viewBox="0 0 24 24"><path d="M4 20l1.4-4.2A8 8 0 1 1 8.4 18.8z"/><path d="M9 9.5c.3 2.3 2.2 4.2 4.5 4.5l1.3-1.3-1.8-1-.8.7c-.8-.4-1.4-1-1.8-1.8l.7-.8-1-1.8z"/></svg>',
  instagram:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.8" cy="7.2" r=".6"/></svg>',
  chrome:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.3 3.5 5.2 3.5 8.5s-1 6.2-3.5 8.5c-2.5-2.3-3.5-5.2-3.5-8.5s1-6.2 3.5-8.5z"/></svg>',
@@ -3231,6 +3242,63 @@ function showApps(){
     Object.keys(APPL).map(k=>'<button class="atile '+'t-'+k+'" data-app="'+k+'">'+APPIC[k]+APPL[k].n+'</button>').join('')+'<button class="atile t-stile" data-stile="1"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1.1-1.5-1.1-2.6 0-.9.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8.2-9-8.2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15.5" cy="7.5" r="1"/></svg>Cambia stile</button><button class="atile t-lavoro" data-lavoro="1"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 12h18"/></svg>Lavoro</button><button class="atile t-giochi" data-giochi="1"><svg viewBox="0 0 24 24"><rect x="3" y="7.5" width="18" height="10" rx="5"/><path d="M8 10.5v4M6 12.5h4"/><circle cx="15.5" cy="11.5" r=".8"/><circle cx="17.8" cy="13.5" r=".8"/></svg>Minigiochi</button>'+
     '</div><div class="ahint">'+(/Android/i.test(navigator.userAgent)?'Aprono le app installate sul telefono. Se non partono, controlla che l’app sia installata. Se non partono, usa il launcher.':'Da PC aprono le versioni web.')+'</div></div>';
   $('.apps').onclick=e=>{if(e.target.closest('[data-stile]'))return showStyles();if(e.target.closest('[data-giochi]'))return showGames();if(e.target.closest('[data-lavoro]'))return showJobs();const b=e.target.closest('[data-app]');if(b)launchApp(b.dataset.app)}}
+/* ---------- Calcolatrice + app nascoste ---------- */
+const HAPPL={x:{n:'X',pk:['com.twitter.android'],a:'intent://x.com/#Intent;scheme=https;package=com.twitter.android;S.browser_fallback_url='+encodeURIComponent('https://x.com/')+';end',w:'https://x.com/'}};
+const HAPIC={x:'<svg viewBox="0 0 24 24"><path d="M5 4.5l14 15M19 4.5L5 19.5"/></svg>'};
+const cxHex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function cxHash(p,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);return cxHex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:120000},k,256))}
+async function pinEnroll(p){try{const s=cxHex(crypto.getRandomValues(new Uint8Array(16)));lset('flat_cph',{s,h:await cxHash(String(p),s)})}catch{}}
+async function pinLocal(p){try{const c=lget('flat_cph');return !!c&&(await cxHash(p,c.s))===c.h}catch{return false}}
+const CX={ex:'',done:0,h:'',err:0,t:0,lp:0,kd:0};
+function cxEval(s){const t=s.match(/\d+\.?\d*|\.\d+|[+\-*/%]/g)||[];let i=0;
+  const prim=()=>{const k=t[i++];if(k==='-'){const r=prim();return{v:-r.v,p:r.p}}if(k==='+')return prim();if(k===undefined||!/^[\d.]/.test(k))throw 0;let v=parseFloat(k),p=0;while(t[i]==='%'){i++;v/=100;p=1}return{v,p}};
+  const term=()=>{let a=prim();while(t[i]==='*'||t[i]==='/'){const o=t[i++],b=prim();a={v:o==='*'?a.v*b.v:a.v/b.v,p:0}}return a};
+  const ex=()=>{let a=term();while(t[i]==='+'||t[i]==='-'){const o=t[i++],b=term(),bv=b.p?a.v*b.v:b.v;a={v:o==='+'?a.v+bv:a.v-bv,p:0}}return a};
+  const r=ex();if(i<t.length)throw 0;return r.v}
+function cxNum(v){v=parseFloat(v.toPrecision(12));if(Math.abs(v)>=1e15||(v!==0&&Math.abs(v)<1e-9))return v.toExponential(6).replace(/\.?0+e/,'e').replace('.',',');return v.toLocaleString('it-IT',{maximumFractionDigits:10})}
+function cxRaw(v){if(!isFinite(v)||Math.abs(v)>=1e15)return null;const r=parseFloat(v.toPrecision(12)).toFixed(10).replace(/\.?0+$/,'');return r==='-0'?'0':r}
+function cxFmt(s){const t=s.match(/\d+\.?\d*|\.\d+|[+\-*/%]/g)||[];let o='',prev='';t.forEach(k=>{if(/^[+\-*/]$/.test(k)){const bin=/^[\d.]/.test(prev)||prev==='%',sy={'+':'+','-':'−','*':'×','/':'÷'}[k];o+=bin?' '+sy+' ':sy}else o+=k.replace('.',',');prev=k});return o}
+function cxPaint(){const m=$('#cxm'),h=$('#cxh');if(!m)return;let txt,top='';
+  if(CX.err){txt='Errore'}
+  else if(CX.done){txt=cxNum(parseFloat(CX.ex));top=CX.h}
+  else{txt=cxFmt(CX.ex)||'0';const e=CX.ex.replace(/[+\-*/]+$/,'');if(/[+\-*/%]/.test(e.replace(/^-/,''))){try{const v=cxEval(e);if(isFinite(v))top='= '+cxNum(v)}catch{}}}
+  m.textContent=txt;h.textContent=top;const L=txt.length;m.style.fontSize=(L>16?28:L>12?36:L>9?46:60)+'px'}
+function cxKey(k){
+  if(CX.err){CX.err=0;CX.ex='';CX.done=0;CX.h=''}
+  if(k==='C'){CX.ex='';CX.done=0;CX.h='';return cxPaint()}
+  if(CX.done){if(k==='⌫'){CX.ex='';CX.done=0;CX.h='';return cxPaint()}if(/^[\d.]$/.test(k))CX.ex='';CX.done=0;CX.h=''}
+  let e=CX.ex;
+  if(/^\d$/.test(k)){const m=/(\d*\.?\d*)$/.exec(e)[1];if(/%$/.test(e)||m.replace('.','').length>=15)return;CX.ex=e+k}
+  else if(k==='.'){if(/%$/.test(e))return;const m=/(\d*\.?\d*)$/.exec(e)[1];if(m.includes('.'))return;CX.ex=e+(m===''?'0.':'.')}
+  else if(/^[+\-*/]$/.test(k)){if(e===''){if(k==='-')CX.ex='-'}else if(e==='-')return;else if(/[+\-*/]$/.test(e)){CX.ex=(k==='-'&&/[*/]$/.test(e))?e+'-':e.replace(/[+\-*/]+$/,'')+k}else CX.ex=e+k}
+  else if(k==='%'){if(/[\d.]$/.test(e))CX.ex=e+'%'}
+  else if(k==='⌫'){CX.ex=e.slice(0,-1)}
+  else if(k==='±'){const m=/(\d+\.?\d*|\.\d+)%?$/.exec(e);if(!m)return;const i=m.index,un=e[i-1]==='-'&&(i-1===0||/[+\-*/]/.test(e[i-2]));CX.ex=un?e.slice(0,i-1)+e.slice(i):e.slice(0,i)+'-'+e.slice(i)}
+  cxPaint()}
+async function cxEq(){const e=CX.ex;if(!e||CX.done)return;
+  if(/^\d{4,8}$/.test(e)&&await pinLocal(e)){CX.ex='';CX.h='';cxPaint();return showHid()}
+  const s=e.replace(/[+\-*/]+$/,'');if(!/[+\-*/%]/.test(s.replace(/^-/,'')))return;
+  try{const v=cxEval(s),r=cxRaw(v);if(r===null)throw 0;CX.h=cxFmt(s)+' =';CX.ex=r;CX.done=1}catch{CX.err=1}
+  cxPaint()}
+async function cxPin(){const e=CX.ex;if(!/^\d{4,8}$/.test(e))return;
+  if(!S){toast('Entra prima in Finanze una volta');return}
+  try{const r=await rpc('verify_pin',{pin:e});if(r==='ok'){await pinEnroll(e);CX.ex='';cxPaint();showHid()}else if(r==='locked')toast('Troppi tentativi, riprova tra 15 minuti')}catch{toast('Non riesco a verificare ora')}}
+function showCalc(){
+  const rr=$('#root');rr.onclick=null;rr.oninput=null;rr.onpointerdown=null;rr.onpointerup=null;rr.onpointercancel=null;rr.oncontextmenu=null;clearInterval(HG.auto);HG.auto=0;
+  CX.ex='';CX.done=0;CX.h='';CX.err=0;
+  const K=[['C','cfn'],['⌫','cfn'],['%','cfn'],['/','cop','÷'],['7'],['8'],['9'],['*','cop','×'],['4'],['5'],['6'],['-','cop','−'],['1'],['2'],['3'],['+','cop','+'],['±','cfn'],['0'],['.','',','],['=','ceq']];
+  rr.innerHTML='<header class="top"><button class="pill" data-gb="1">‹ App</button><div class="ttl">Calcolatrice</div><div class="hbtns"></div></header><div class="calc" id="cx"><div class="cdisp"><div class="cexp" id="cxh"></div><div class="cres" id="cxm">0</div></div><div class="ckeys">'+K.map(k=>'<button class="'+(k[1]||'')+'" data-k="'+k[0]+'">'+(k[2]||k[0])+'</button>').join('')+'</div></div>';
+  rr.onclick=e=>{if(!$('#cx'))return;if(e.target.closest('[data-gb]'))return showApps();const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;if(k==='='){if(CX.lp){CX.lp=0;return}cxEq()}else cxKey(k)};
+  rr.onpointerdown=e=>{const b=e.target.closest('[data-k="="]');if(!b)return;CX.lp=0;clearTimeout(CX.t);CX.t=setTimeout(()=>{CX.lp=1;cxPin()},800)};
+  rr.onpointerup=rr.onpointercancel=()=>clearTimeout(CX.t);
+  rr.oncontextmenu=e=>{if(e.target.closest('[data-k]'))e.preventDefault()};
+  if(!CX.kd){CX.kd=1;document.addEventListener('keydown',e=>{if(!$('#cx')||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
+    if(/^\d$/.test(k)||/^[+\-*/%]$/.test(k))cxKey(k);else if(k==='.'||k===',')cxKey('.');else if(k==='Enter'||k==='='){e.preventDefault();cxEq()}else if(k==='Backspace')cxKey('⌫');else if(k==='Escape'||k==='Delete')cxKey('C')})}
+  cxPaint()}
+function showHid(){
+  const rr=$('#root');rr.onclick=null;rr.oninput=null;rr.onpointerdown=null;rr.onpointerup=null;rr.onpointercancel=null;rr.oncontextmenu=null;
+  rr.innerHTML='<header class="top"><button class="pill" data-gb="1">‹ Calcolatrice</button><div class="ttl">App nascoste</div><div class="hbtns"></div></header><div class="apps"><div class="agrid">'+Object.keys(HAPPL).map(k=>'<button class="atile t-'+k+'" data-app="'+k+'">'+HAPIC[k]+HAPPL[k].n+'</button>').join('')+'</div><div class="ahint">Per nasconderle di nuovo torna alla calcolatrice.</div></div>';
+  rr.onclick=e=>{if(e.target.closest('[data-gb]'))return showCalc();const b=e.target.closest('[data-app]');if(b)launchApp(b.dataset.app)}}
 function appCommand(t){if(!/\b(apri|aprimi|avvia|lancia|vai su|vai a|mostrami|fammi vedere)\b/.test(t))return null;
   if(/\b(minigiochi|mini giochi|giochi|card game)\b/.test(t)){setTimeout(()=>{closeSheet(true);showGames()},900);return'Apro i minigiochi.'}
   const id=Object.keys(APPL).find(k=>APPL[k].re.test(t));
@@ -3298,7 +3366,7 @@ async function moveCommand(raw){
   if(!w.d)return'Per una task dimmi il giorno di scadenza.';
   const x=a.o.x;commit('task','[data-hl="t-'+x.id+'"]',()=>{x.due=w.d;tkPut(x);if($('#tkb'))paintTk()});
   return'Scadenza della task "'+x.t+'": '+tkDue(w.d).toLowerCase()+'.'}
-document.getElementById('vtag').textContent='v132'+(window.FLAAndroid&&FLAAndroid.ver?' · L'+FLAAndroid.ver():'');
+document.getElementById('vtag').textContent='v134'+(window.FLAAndroid&&FLAAndroid.ver?' · L'+FLAAndroid.ver():'');
 /* ---------- Parla con me (dall'hub) ---------- */
 /* ---------- cervello: impara le parole che gli insegni ---------- */
 let MEM=lget('flat_mem')||[],BR=lget('flat_brain')||[],brainPend='',brTs=lget('flat_brain_ts')||0,brT=null,brSync='off';
@@ -3474,7 +3542,7 @@ function reminderCommand(raw){
 let INSA=null;
 function instApps(){if(INSA)return INSA;try{if(window.FLAAndroid&&typeof FLAAndroid.listApps==='function'){INSA=JSON.parse(FLAAndroid.listApps()||'[]').map(x=>({n:x.n,p:x.p,k:norm(x.n)}));if(!INSA.length)INSA=null}}catch{INSA=null}return INSA||[]}
 function instFind(q){const k=norm(q).replace(/\b(l|la|lo|il|le|app|applicazione)\b/g,' ').replace(/\s+/g,' ').trim();if(k.length<2)return null;const A=instApps();return A.find(a=>a.k===k)||A.find(a=>a.k.startsWith(k))||A.find(a=>a.k.split(' ').some(w=>w===k))||(k.length>=4?A.find(a=>a.k.includes(k)):null)||null}
-function instOpen(pk){try{FLAAndroid.openPkgs('x',pk)}catch{}}
+function instOpen(pk){if(APPL.calcolatrice.pk.includes(pk)){PEND={kind:'apps',apply:showCalc};return liveGo()}try{FLAAndroid.openPkgs('x',pk)}catch{}}
 /* ---------- Ricerca unica ---------- */
 function srQ(q){
   const toks=norm(q).split(' ').filter(Boolean);if(!toks.length)return'';
