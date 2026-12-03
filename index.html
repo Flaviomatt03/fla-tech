@@ -814,6 +814,7 @@ html[data-rx=doom3] .shape .nm{font:700 11px var(--tfont);letter-spacing:.2em;co
 .hm.mk{left:0;top:0;pointer-events:none;transition:transform .9s cubic-bezier(.45,.05,.25,1),opacity 1.2s,filter 1.2s;will-change:transform;z-index:2}.hm.dd{opacity:0;filter:grayscale(1) brightness(.6);background:#444!important}
 .hz.fl::before{animation:hgf 1s ease-out}@keyframes hgf{0%{background:#ff2b2bcc;box-shadow:0 0 0 0 #ff2b2b}100%{box-shadow:0 0 0 40px #ff2b2b00}}
 .hl.rec{background:var(--panel2);border-left:3px solid var(--green);line-height:1.6}.hrb{width:100%;border:0;border-radius:12px;background:var(--panel);color:inherit;font:700 14px var(--sans);padding:12px;cursor:pointer;margin-bottom:10px}
+.hl.dlg{border-left:3px solid #8b9bd6;font-style:italic}.hl.atm{background:transparent;color:var(--dim);font-style:italic;padding:4px 12px;margin-bottom:2px}.hl.ev em{color:var(--dim)}
 </style>
 </head>
 <body>
@@ -2894,124 +2895,202 @@ function showGames(){
   $('.apps').onclick=e=>{const g=e.target.closest('[data-g]');if(!g)return;const x=GAMES.find(y=>y.id===g.dataset.g);if(x&&x.run)x.run();else toast((x?x.n:'Questo gioco')+' arriva presto')};
   $('[data-gb]').onclick=showApps}
 /* ---------- HUNGER GAMES SORIANESI ---------- */
-const HZ=[{n:'Piazza Vittorio Emanuele II',s:'Piazza',dn:0,de:0,w:0,f:0,l:7},{n:'Castello Orsini',s:'Castello',dn:150,de:90,w:0,f:0,l:3},{n:'Fontana di Papacqua',s:'Papacqua',dn:80,de:170,w:1,f:0,l:1},{n:'Fontana Vecchia',s:'Fontana Vecchia',dn:-90,de:130,w:1,f:0,l:1},{n:'San Giorgio',s:'San Giorgio',dn:-170,de:-100,w:0,f:1,l:2},{n:'Porta Romana',s:'Porta Romana',dn:-250,de:60,w:0,f:0,l:2},{n:'Piazzale Vittorio Veneto',s:'Piazzale',dn:90,de:-170,w:0,f:0,l:2},{n:'Noccioleti',s:'Noccioleti',dn:300,de:-60,w:0,f:2,l:1},{n:'Bosco del Cimino',s:'Bosco',dn:-150,de:-330,w:0,f:2,l:1}];
+const HZ=[{n:"Piazza Vittorio Emanuele II",s:"Piazza",dn:0,de:0,w:0,f:0,l:7},{n:"Castello Orsini",s:"Castello",dn:150,de:90,w:0,f:0,l:3},{n:"Fontana di Papacqua",s:"Papacqua",dn:80,de:170,w:1,f:0,l:1},{n:"Fontana Vecchia",s:"Fontana Vecchia",dn:-90,de:130,w:1,f:0,l:1},{n:"San Giorgio",s:"San Giorgio",dn:-170,de:-100,w:0,f:1,l:2},{n:"Porta Romana",s:"Porta Romana",dn:-250,de:60,w:0,f:0,l:2},{n:"Piazzale Vittorio Veneto",s:"Piazzale",dn:90,de:-170,w:0,f:0,l:2},{n:"Noccioleti",s:"Noccioleti",dn:300,de:-60,w:0,f:2,l:1},{n:"Bosco del Cimino",s:"Bosco",dn:-150,de:-330,w:0,f:2,l:1}];
 const HLAT=42.4185,HLON=12.2341,HZM=16,HW=760;
 const hgD=(a,b)=>Math.hypot(HZ[a].dn-HZ[b].dn,HZ[a].de-HZ[b].de);
 const HADJ=HZ.map((_,i)=>HZ.map((_,j)=>j).filter(j=>j!==i&&hgD(i,j)<=250));
-const HNAMES=['Marco','Luca','Giulia','Sara','Matteo','Chiara','Davide','Elisa','Simone','Martina','Andrea','Alice','Federico','Giorgia','Gabriele','Francesca','Riccardo','Silvia','Lorenzo','Valentina','Daniele','Elena','Alessio','Beatrice','Emanuele','Ilaria','Tommaso','Noemi','Nicola','Camilla','Mirko','Sofia','Fabio','Erika','Diego','Ludovica','Pietro','Anna','Cristian','Veronica','Edoardo','Arianna','Manuel','Serena','Ivan','Greta','Samuele','Lisa'];
+const HNAMES=["Marco","Luca","Giulia","Sara","Matteo","Chiara","Davide","Elisa","Simone","Martina","Andrea","Alice","Federico","Giorgia","Gabriele","Francesca","Riccardo","Silvia","Lorenzo","Valentina","Daniele","Elena","Alessio","Beatrice","Emanuele","Ilaria","Tommaso","Noemi","Nicola","Camilla","Mirko","Sofia","Fabio","Erika","Diego","Ludovica","Pietro","Anna","Cristian","Veronica","Edoardo","Arianna","Manuel","Serena","Ivan","Greta","Samuele","Lisa"];
+const TRN=["coraggioso","vigliacco","sarcastico","leale","calcolatore","spietato"];
 const hgR=()=>Math.random(),hgP=a=>a[Math.floor(hgR()*a.length)],hgSh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(hgR()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const HKILL=[['{a} strangola {b} finché smette di muoversi.','{a} sbatte la testa di {b} contro un muro di peperino, più volte.','{a} spezza il collo di {b} a mani nude.','{a} tiene la faccia di {b} sott’acqua nella vasca della fontana fino all’ultima bolla.'],['{a} fracassa il cranio di {b} con un sasso di peperino.','{a} colpisce {b} alla tempia con un bastone, ancora e ancora.'],['{a} pianta il coltello nello stomaco di {b} e lo tiene lì finché cede.','{a} apre la gola di {b} da un orecchio all’altro.','{a} spacca {b} in due con l’ascia.','{a} infilza {b} col forcone contro un portone.'],['{a} trafigge {b} con una freccia in pieno petto.','{a} inchioda {b} a un tronco con un dardo di balestra.']];
-const HHURT=['{a} squarcia il braccio di {b}, che scappa lasciando una scia di sangue.','{a} colpisce {b} alle costole: si sente il crack.','{a} morde, graffia e ferisce {b} prima che si divincoli.','{a} lascia {b} a terra, sanguinante e quasi fuori combattimento.'];
-const HMISS=['{b} schiva {a} e lo ferisce di rimando.','{b} è più veloce: {a} si ritrova a sanguinare.','{a} attacca ma {b} gli spacca il naso con una gomitata.'];
-const HHAZ=[['Un branco di cinghiali inferociti','calpestato e sventrato dalle zanne dei cinghiali',1],['Un incendio nel sottobosco','arso vivo tra le fiamme',1],['Uno sciame di calabroni mutanti dei Gamemaker','soffocato dal veleno dei calabroni',1],['Una frana di peperino','sepolto dalla frana',1],['Una nebbia tossica','soffocato dalla nebbia tossica dei Gamemaker',1]];
-const HGIFT=[['una borraccia d’acqua','w'],['pane e prosciutto','f'],['un kit medico','h'],['un coltello da caccia','x2'],['un’ascia','x2'],['un arco con frecce','x3']];
+/* testi mai ripetuti: ogni gruppo di frasi si esaurisce prima di riciclare */
+function hgT(k,arr){const U=HG.g.used||(HG.g.used={});let u=U[k]||(U[k]=[]);if(u.length>=arr.length)u=U[k]=[];let i;do{i=Math.floor(hgR()*arr.length)}while(u.includes(i));u.push(i);return arr[i]}
+const NB=t=>"<b>"+esc(t.n)+"</b>";
+const hgF=(s,a,b,w,z)=>s.replace(/\{a\}/g,a?NB(a):"").replace(/\{b\}/g,b?NB(b):"").replace(/\{w\}/g,w||"").replace(/\{z\}/g,z!=null?"<i>"+esc(HZ[z].s)+"</i>":"");
+const HZF=[["La Piazza è un enorme palco di pietra: il Duomo di San Nicola incombe, i portici gettano ombre lunghe e al centro il Cornucopia luccica come un'esca.","Il selciato della Piazza è ancora macchiato. Ogni passo rimbomba tra le facciate.","Dalla Piazza partono troppe strade: è il posto dove tutti possono vederti."],["Le mura merlate del Castello Orsini tagliano il cielo. Da quassù si domina l'intero paese.","Sui camminamenti del Castello il vento fischia come un lamento.","Nelle torri del Castello l'eco amplifica ogni respiro."],["L'acqua di Papacqua scorre senza sosta tra mascheroni di pietra scura: il rumore copre i passi, di tutti.","Le statue della fontana osservano con occhi vuoti mentre l'acqua gela le mani.","Muschio e pietra bagnata: a Papacqua nulla è silenzioso, né sicuro."],["La Fontana Vecchia, tonda e antica, sembra un occhio d'acqua piantato nel selciato.","Un gocciolio regolare scandisce i secondi alla Fontana Vecchia.","Le case attorno alla Fontana Vecchia si stringono come un imbuto."],["La piccola chiesa romanica di San Giorgio è fredda e sa di muffa e cera.","Tra gli orti di San Giorgio c'è ancora qualcosa da mangiare, per chi ha pazienza.","Una campana crepata oscilla da sola, lì vicino."],["Porta Romana, brutta copia di Porta Pia, incornicia il buio oltre le mura.","Il vento passa fischiando sotto l'arco di Porta Romana.","Dalla Porta si vede la strada: e la strada è un confine che nessuno può passare."],["Sul Piazzale la scultura Sublimazione proietta ombre contorte.","Il Piazzale è aperto e spoglio: nessun riparo, solo orizzonte.","Panchine vuote e lampioni spenti: il Piazzale è un cimitero in attesa."],["I noccioleti ondeggiano piano. Odore denso di terra e foglie marce.","Tra i noccioli, a quest'ora, si cammina quasi senza rumore.","Le nocciole cadute scricchiolano ad ogni passo."],["Il bosco del Cimino inghiotte la luce: faggi enormi, silenzio, umidità.","Un ramo si spezza lontano. Qualcuno è lì, oppure no.","Nel bosco ogni ombra potrebbe essere un tributo."]];
+const PHT=["Alba. La nebbia sale dalla valle del Tevere e avvolge i tetti di Soriano.","Giorno. Il sole batte sul peperino e le ombre si accorciano.","Sera. Il cielo si tinge di rosso e il Duomo getta un'ombra lunga come una lama.","Notte. Buio fitto: solo il vento tra i vicoli e il respiro dei tributi."];
+const PHN=["Alba","Giorno","Sera","Notte"];
+/* ---- frasi ---- */
+const X={
+ loot:["{a} si getta tra le casse del Cornucopia e ne esce stringendo {w}.","{a} rovescia un baule, scarta stracci e trova {w}.","Tra le macerie del banchetto, {a} sfila {w} dalle mani di un cadavere ancora tiepido.","{a} arraffa {w} e arretra senza voltare le spalle a nessuno.","Una cassa si apre con un colpo secco: dentro c'è {w}, e {a} la fa sua.","{a} gattona sotto un carretto rovesciato e ne riemerge con {w}."],
+ food:["{a} trova una dispensa mezza svuotata: pane duro e noci, ma è cibo.","Dietro un bancone sfondato, {a} scova scatolette e una forma di pecorino.","{a} mangia in fretta, in piedi, guardandosi attorno a ogni boccone.","{a} spezza il pane di nascosto e lo manda giù senza masticare."],
+ drink:["{a} beve a lunghe sorsate, l'acqua gelida che sa di pietra.","{a} si china sulla fontana e beve, le orecchie tese a ogni rumore.","{a} si lava il sangue dalle mani e beve dallo stesso getto.","{a} riempie la borraccia improvvisata e butta giù l'ultimo sorso con un brivido."],
+ hide:["{a} si schiaccia contro un muro e trattiene il fiato.","{a} si infila in una cantina e chiude la porta con un sasso.","{a} sparisce dietro una catasta di legna e diventa ombra.","{a} si arrampica su un tetto basso e si stende tra le tegole.","{a} si copre di foglie e resta immobile come un animale braccato."],
+ rest:["{a} fascia le ferite con quello che trova e chiude gli occhi per qualche minuto.","{a} si siede con la schiena al muro: i muscoli tremano, poi si calmano.","{a} dorme a pezzi, un occhio sempre aperto.","{a} si addormenta per un attimo, svegliandosi di colpo a ogni rumore."],
+ forage:["{a} frugando tra gli orti trova rape, qualche pomodoro e una mela bacata.","{a} raccoglie nocciole e bacche con le dita sporche di terra.","{a} scova un nido e ne ruba le uova, ingoiandole crude.","{a} stacca mele selvatiche da un ramo basso e le morde con furia."],
+ go:["{a} sparisce tra i vicoli in direzione di {z}.","{a} striscia lungo un muro e punta su {z}.","{a} aspetta che la strada sia libera, poi scatta verso {z}.","{a} ripiega con passo felpato in direzione di {z}.","{a} scende una scalinata e si perde verso {z}.","{a} lascia il riparo e si incammina verso {z}, rasente ai muri.","{a} sale i gradini di corsa, diretto a {z}."],
+ come:["{a} sbuca da una svolta e arriva a {z}.","{a} entra a {z} rasentando i muri, gli occhi ovunque.","Un'ombra scivola a {z}: è {a}.","{a} compare a {z} con l'arma in pugno e il fiato trattenuto.","{a} spunta da un portone e mette piede a {z}.","Passi sul selciato: {a} è arrivato a {z}.","Passi leggeri: {a} è appena entrato a {z}.","{a} compare a {z}, il respiro corto."],
+ hurt:["{a} squarcia il braccio di {b}, che indietreggia lasciando una scia di sangue.","{a} colpisce {b} alle costole: si sente il crack.","{a} morde, graffia e ferisce {b} prima che si divincoli.","{a} getta {b} a terra, sanguinante e col fiato spezzato.","{a} apre la guancia di {b} da parte a parte.","{a} fa saltare un dente a {b} e sorride mentre il sangue cola.","Il colpo di {a} spezza due dita di {b}, che urla senza voce."],
+ miss:["{b} schiva {a} e lo ferisce di rimando.","{b} è più veloce: {a} si ritrova a sanguinare.","{a} attacca ma {b} gli spacca il naso con una gomitata.","{b} para il fendente, lo gira e fa pagare caro l'errore a {a}.","{a} inciampa sul selciato e {b} ne approfitta per colpirlo alla nuca."],
+ nofind:["{a} cerca {b} tra le ombre, ma non lo trova.","{a} passa a un metro da {b} senza vederlo.","{a} gira in cerchio nei vicoli: {b} è sparito."],
+ alp:["{a} alza le mani: «Non voglio combattere. Ti va di unirci?»","{a} lascia cadere l'arma e propone a {b} una tregua che somiglia a un patto.","{a} cerca gli occhi di {b} e propone: «Insieme abbiamo più possibilità.»"],
+ aly:["{a} e {b} si stringono la mano: sono alleati. Sanno entrambi che è un patto a termine.","Tra {a} e {b} nasce un'alleanza, sigillata da un silenzio che pesa.","{a} e {b} decidono di fidarsi. Per ora."],
+ rif:["{b} sputa a terra e scuote la testa: nessuna alleanza con {a}.","{b} rifiuta la mano tesa di {a} e arretra senza voltarsi.","{b} guarda {a} a lungo, poi gira sui tacchi: no."],
+ bet:["{a} sorride, poi affonda l'arma nella schiena di {b}. L'alleanza è finita.","{a} aspetta che {b} si distragga e colpisce, senza esitare.","Un abbraccio, un gesto di troppo: {a} tradisce {b} nel sonno.","{a} spinge {b} contro il muro: «Mi dispiace. Non c'è posto per due.»"],
+ sp:["Un paracadute argentato fischia sopra i tetti e atterra davanti a {a}: dentro, {w}.","Dal cielo cala un paracadute su {a}. Lo scatolone nasconde {w}.","{a} riceve un dono dagli sponsor: {w}."],
+ trapset:["{a} lega un filo tra due ringhiere e vi appende lamiere e vetri: una trappola ben nascosta.","{a} scava una buca nel vicolo e la copre con foglie e stracci.","{a} tende una corda all'altezza delle caviglie e la mimetizza con la terra."],
+ trapon:["{b} calpesta una lamiera nascosta: scatta la trappola di {a} a {z}.","Un sibilo, un urlo: {b} è caduto nella trappola di {a} a {z}.","{b} inciampa nel filo teso da {a}: ferro, vetri, sangue."],
+ amb:["{a} si apposta dietro un portone e aspetta, immobile.","{a} si accovaccia sopra una scala, l'arma in pugno, e osserva la strada.","{a} si fonde con le ombre di un arco: chiunque passi, lo troverà."],
+ ambhit:["{a}, appostato, salta fuori su {b} appena arrivato a {z}.","{b} fa un passo di troppo a {z}: {a} gli piomba addosso dall'ombra.","Dietro l'angolo di {z}, {a} aspettava {b} da un'ora.","{a} esce dal buio e colpisce {b} prima che possa urlare.","{b} sente un respiro dietro di sé, ma è tardi: {a} lo aveva già puntato."],
+ flee:["{a} fugge zoppicando nel buio.","{a} si trascina via lasciando gocce di sangue sul selciato.","{a} arretra, inciampa, si rialza e sparisce dietro l'angolo.","{a} se la dà a gambe, il fiato che sibila tra i denti.","{a} si dilegua nelle ombre stringendosi il fianco.","{a} indietreggia fino a un vicolo e svanisce, piegato in due."],
+ obs:["{a} osserva dall'alto dei tetti e conta chi si muove.","{a} tende l'orecchio, scruta ogni fessura e memorizza ciò che vede."]
+};
+const HKILL=[["{a} strangola {b} fino a quando smette di muoversi.","{a} sbatte la testa di {b} contro un muro di peperino, più volte, finché il rumore cambia.","{a} spezza il collo di {b} a mani nude.","{a} tiene la faccia di {b} sott'acqua nella vasca della fontana fino all'ultima bolla.","{a} schiaccia {b} contro il selciato e non lo molla finché non smette di scalciare."],["{a} fracassa il cranio di {b} con un sasso di peperino.","{a} colpisce {b} alla tempia con un bastone, ancora e ancora.","{a} abbatte {b} con un colpo di pietra alla nuca: cade senza un suono.","{a} usa un tubo di ferro su {b} fino a non riconoscerlo più."],["{a} pianta il coltello nello stomaco di {b} e lo tiene lì finché cede.","{a} apre la gola di {b} da un orecchio all'altro.","{a} spacca {b} in due con l'ascia.","{a} infilza {b} col forcone contro un portone.","{a} affonda la lama sotto le costole di {b}, e la gira."],["{a} trafigge {b} con una freccia in pieno petto.","{a} inchioda {b} a un tronco con un dardo di balestra.","Dal buio, la freccia di {a} si pianta nella gola di {b}.","{a} aspetta il respiro giusto e scocca: {b} cade con la freccia piantata in un occhio."]];
+const HLAST=[["Fatevi... sotto... tutti..."],["Mamma... voglio solo... tornare a casa."],["Che... spettacolo di... merda."],["Proteggete... gli altri..."],["Avevo... sbagliato i conti..."],["Ci vediamo... all'inferno."]];
+const HHAZ=[{a:"Un branco di cinghiali inferociti",an:["Si sentono grugniti e zoccoli dal bosco: un branco di cinghiali sta scendendo verso {z}.","Dal Cimino scende un branco di cinghiali, e punta dritto su {z}."],dm:["{b} viene travolto e sventrato dalle zanne a {z}.","{b} cade sotto un branco di cinghiali a {z}: non resta quasi niente."]},{a:"Un incendio",an:["Fumo nero sopra {z}: gli sciacalli dei Gamemaker hanno appiccato un incendio.","Un'ondata di fuoco avanza verso {z}."],dm:["{b} resta intrappolato dalle fiamme a {z} e brucia vivo.","{b} soffoca nel fumo a {z}, col fuoco alle spalle."]},{a:"Uno sciame di calabroni mutanti",an:["Un ronzio basso sale da {z}: uno sciame di calabroni mutanti.","I Gamemaker liberano calabroni grossi come pugni su {z}."],dm:["{b} viene punto a morte da calabroni mutanti a {z}.","{b} crolla a {z} tra spasmi e gonfiori: il veleno non perdona."]},{a:"Una frana",an:["Il terreno trema sotto {z}: una frana sta per staccarsi dal colle.","Un boato dalla collina: massi di peperino rotolano verso {z}."],dm:["{b} viene sepolto da una frana a {z}.","{b} è schiacciato da un macigno a {z}."]},{a:"Una nebbia tossica",an:["Una nebbia giallastra sale da {z}: sa di zolfo e marcio.","I Gamemaker rilasciano nebbia tossica su {z}."],dm:["{b} soffoca nella nebbia tossica a {z}, la pelle coperta di vesciche.","{b} cade a {z} tossendo sangue."]}];
+const HGIFT=[["una borraccia d'acqua","w"],["pane e prosciutto","f"],["un kit medico","h"],["un coltello da caccia","x2"],["un'ascia","x2"],["un arco con frecce","x3"]];
+/* ---- dialoghi ---- */
+const DSAY=[["Domani andiamo noi a cercarli. Basta nascondersi.","Se devo morire, voglio guardarli in faccia."],["Hai sentito quel rumore? Io non dormo stanotte.","Credi che ci troveranno? Dimmi di no."],["Bella serata a Soriano, peccato per i cadaveri.","Quando torno a casa mi faccio un panino grande come un vicolo."],["Qualsiasi cosa succeda, io non ti tradisco.","Facciamo i turni di guardia. Dormi tu per primo."],["Contiamoli: siamo pochi, e il più forte cadrà per primo.","Quando chiudono le zone, il centro diventa una trappola. Dobbiamo arrivarci prima."],["Alla fine ne resterà uno solo, lo sai.","Mi hai salvato la vita. Mi dispiacerebbe... dopo."]];
+const DREP=[["Con te ci sto.","Allora brindiamo con l'acqua che ci resta."],["Mi tremano le mani... ma resto con te.","Non lasciarmi solo, ti prego."],["Che romantico. Sto per piangere.","Ricordati che sei tu quello che russa."],["Lo so. Neanch'io.","Ti guardo le spalle."],["Ottimo ragionamento. Tienilo per te.","Ne parliamo domani. Sempre che ci sia un domani."],["Certo. Stai tranquillo.","...Certo."]];
+const DATK=[["Fatti sotto!","Non scappo."],["Ti prego, non costringermi...","Vattene via, vattene!"],["Scusa, niente di personale. Solo molto sangue.","Hai scelto il posto sbagliato per un picnic."],["Non volevo arrivare a questo.","Mi dispiace."],["È l'unica mossa logica.","Ho già calcolato come finisce."],["Dimmi una preghiera, se ne conosci.","Sarà veloce. Forse."]];
+const DDEF=[["Ti aspettavo.","Fai pure. Poi tocca a te."],["Non farlo... ti scongiuro.","Ho paura... ma non sono facile da uccidere!"],["Che accoglienza. E io che avevo portato il vino.","Spero tu sia più bravo di come sembri."],["Ti prego, ragiona. Non siamo animali.","Se devi, fallo. Ma non sarò io a cedere."],["Hai sbagliato i conti.","Calcolo anch'io. Ed è finita male per te."],["Provaci.","Divertiamoci, allora."]];
 const hgPx=(lat,lon)=>{const n=256*2**HZM,s=Math.sin(lat*Math.PI/180);return[(lon+180)/360*n,(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n]};
 const HC0=hgPx(HLAT,HLON);
 const HZP=HZ.map(z=>{const p=hgPx(HLAT+z.dn/111320,HLON+z.de/82200);return[Math.round(p[0]-HC0[0]+HW/2),Math.round(p[1]-HC0[1]+HW/2)]});
-const HG={g:lget('flat_hgs')||null,c:lget('flat_hgc')||null,tab:'map',auto:0,zsel:-1};
-const hgSave=()=>{try{lset('flat_hgs',HG.g)}catch{}};
-const hgHue=(t,n)=>Math.round(t.d*360/n);
-function hgStep(from,to,G){ // BFS first step from->to through open zones
+const HG={g:lget("flat_hgs2")||null,c:lget("flat_hgc")||null,tab:"map",auto:0,sub:""};
+const hgSave=()=>{try{lset("flat_hgs2",HG.g)}catch{}};
+const hgHue=(t,n)=>Math.round((t.d-1)*360/n);
+const hgFog=()=>HG.g.T.some(t=>t.h&&t.a);
+function hgL(k,txt,z,ids,pub){const G=HG.g;let v=1;
+  if(!pub&&hgFog()){v=0;if(ids&&ids.some(i=>G.T[i].h))v=1;else if(z!=null&&G.T.some(t=>t.h&&t.a&&t.z===z))v=1}
+  G.log.push({r:G.r,k,txt,v})}
+const hgEv=e=>{const G=HG.g;e.r=G.r;(G.ev=G.ev||[]).push(e)};
+function hgDlg(a,b,kind,z){hgL("dlg",NB(a)+": «"+hgT("d"+kind+a.tr,kind?DATK[a.tr]:DSAY[a.tr])+"»<br>"+NB(b)+": «"+hgT("e"+kind+b.tr,kind?DDEF[b.tr]:DREP[b.tr])+"»",z,[a.id,b.id])}
+function hgSnap(){const G=HG.g;G.sn={};G.T.forEach(t=>{G.sn[t.id]={z:t.z,a:t.a?1:0,k:t.k,by:t.by,cs:t.cs||""}})}
+function hgView(t){const G=HG.g;if(!hgFog()||t.h||!G.sn||!G.sn[t.id])return{z:t.z,a:t.a?1:0,k:t.k,by:t.by,cs:t.cs||""};return G.sn[t.id]}
+function hgStep(from,to,G){
   if(from===to)return from;const prev={},q=[from],seen=new Set([from]);
   while(q.length){const c=q.shift();for(const j of HADJ[c]){if(seen.has(j)||(G.zc.includes(j)&&j!==to&&!G.zc.includes(from)))continue;seen.add(j);prev[j]=c;if(j===to){let x=j;while(prev[x]!==from)x=prev[x];return x}q.push(j)}}
   return from}
 function hgNear(from,pred,G){let best=-1,bd=1e9;HZ.forEach((z,i)=>{if(!pred(i)||G.zc.includes(i))return;const d=hgD(from,i);if(d<bd){bd=d;best=i}});return best}
+const hgDefault=()=>({d:Array.from({length:12},()=>({t:[{n:"",h:false},{n:"",h:false}]}))});
 function hgNew(){
   const c=HG.c||hgDefault();const T=[];let id=0;const used=new Set(c.d.flatMap(d=>d.t.map(x=>x.n.trim().toLowerCase()).filter(Boolean)));
   const pool=hgSh(HNAMES.filter(n=>!used.has(n.toLowerCase())));
-  c.d.forEach((d,di)=>d.t.forEach(x=>{const n=x.n.trim()||pool.pop()||('Tributo '+(id+1));T.push({id:id++,n,d:di+1,h:!!x.h,a:true,hp:100,f:90,w:90,z:0,wp:0,g:0,k:0,sk:0.85+hgR()*0.4,ag:0.2+hgR()*0.7,pop:hgR()*0.06,hid:false,prop:[],by:'',dd:-1})}));
-  HG.g={T,nd:c.d.length,r:0,zc:[],log:[],haz:null,over:false,lz:HZ.map(z=>z.l),hq:[],hc:{},win:null};
-  HG.g.log.push({r:0,k:'sys',txt:'Soriano nel Cimino. '+T.length+' tributi in '+c.d.length+' distretti. Al centro della Piazza, il Cornucopia pieno di armi. Nessuno può uscire dal paese. Che i giochi abbiano inizio.'});
+  c.d.forEach((d,di)=>d.t.forEach(x=>{const n=x.n.trim()||pool.pop()||("Tributo "+(id+1)),tr=Math.floor(hgR()*6);T.push({id:id++,n,d:di+1,h:!!x.h,a:true,hp:100,f:90,w:90,z:0,wp:0,g:0,k:0,tr,sk:0.85+hgR()*0.4,ag:[0.6,0.2,0.4,0.35,0.45,0.75][tr]+hgR()*0.15,pop:hgR()*0.06,hid:false,amb:0,prop:[],mem:{},goal:null,by:"",dd:-1})}));
+  HG.g={T,nd:c.d.length,r:0,zc:[],log:[],ev:[],used:{},haz:null,over:false,lz:HZ.map(z=>z.l),hq:[],hc:{},win:null,tp:{},sn:null,fz:[]};
+  hgSnap();
+  hgL("sys","Soriano nel Cimino. "+T.length+" tributi in "+c.d.length+" distretti. Al centro della Piazza, il Cornucopia pieno di armi. Nessuno può uscire dal paese: le strade, oltre le mura, sono chiuse. Che i giochi abbiano inizio.",null,null,true);
   hgQueue();hgSave()}
-const hgDefault=()=>({d:Array.from({length:12},()=>({t:[{n:'',h:false},{n:'',h:false}]}))});
 function hgQueue(){const G=HG.g;G.hq=G.T.filter(t=>t.a&&t.h).map(t=>t.id);G.hc={}}
-function hgLog(k,txt){HG.g.log.push({r:HG.g.r,k,txt})}
-const hgEv=e=>{const G=HG.g;e.r=G.r;(G.ev=G.ev||[]).push(e)};
-const hgF=(s,a,b)=>s.replace('{a}','<b>'+esc(a.n)+'</b>').replace('{b}','<b>'+esc(b?b.n:'')+'</b>');
-function hgKill(v,k,txt){const G=HG.g;v.a=false;v.hp=0;v.dd=G.r;v.by=k?k.n:'';v.cs=String(txt).replace(/<[^>]+>/g,'');G.dead=(G.dead||0)+1;(G.fz=G.fz||[]).push(v.z);hgEv({t:'kill',a:k?k.id:-1,b:v.id,z:v.z,c:k?'k':/sete/.test(txt)?'sete':/fame/.test(txt)?'fame':/zona chiusa/.test(txt)?'zona':'haz'});if(k){k.k++;k.pop+=0.05;k.wp=Math.max(k.wp,v.wp);k.f=Math.min(100,k.f+8)}v.g=0;hgLog('kill',txt)}
+function hgKill(v,k,txt){const G=HG.g;v.a=false;v.hp=0;v.dd=G.r;v.by=k?k.n:"";v.cs=String(txt).replace(/<[^>]+>/g,"");G.dead=(G.dead||0)+1;(G.fz=G.fz||[]).push(v.z);
+  hgEv({t:"kill",a:k?k.id:-1,b:v.id,z:v.z,c:k?"k":/sete/.test(txt)?"sete":/fame/.test(txt)?"fame":/zona chiusa/.test(txt)?"zona":"haz"});
+  if(k){k.k++;k.pop+=0.05;k.wp=Math.max(k.wp,v.wp);k.f=Math.min(100,k.f+8)}v.g=0;
+  hgL("kill",txt+(hgR()<0.4?" <em>"+NB(v)+": «"+hgP(HLAST[v.tr])+"»</em>":""),v.z,[k?k.id:v.id,v.id])}
+function hgFlee(t,z){const G=HG.g;if(!t.a||t.h||t.hp>=50||hgR()>0.65||G.r<2)return;const op=HADJ[t.z].filter(i=>!G.zc.includes(i));if(!op.length)return;hgL("ev",hgF(hgT("fl",X.flee),t),z,[t.id]);t.z=hgP(op);t.mem[t.z]=(t.mem[t.z]||0)+1}
 function hgFight(a,b,sur){
-  const G=HG.g;
-  if(b.hid&&!sur&&hgR()>0.4){hgLog('ev','<b>'+esc(a.n)+'</b> cerca <b>'+esc(b.n)+'</b> ma non lo trova.');return}
+  const G=HG.g,z=a.z;
+  if(b.hid&&!sur&&hgR()>0.4){hgL("ev",hgF(hgT("nf",X.nofind),a,b),z,[a.id,b.id]);return}
+  if(!sur&&hgR()<0.4)hgDlg(a,b,1,z);
   const pw=t=>(0.55+t.hp/160)*(1+0.45*t.wp)*t.sk*(0.6+hgR()*0.8);
   const A=pw(a)*(sur?1.8:1),B=pw(b);
-  if(A>=B){const dmg=18+hgR()*26+16*a.wp+(sur?20:0);b.hp-=dmg;a.hp-=hgR()*6;
-    if(b.hp<=0)hgKill(b,a,hgF(hgP(HKILL[a.wp])+(sur?' Alle spalle, senza che se l’aspettasse.':''),a,b));
-    else hgLog('ev',hgF(hgP(HHURT),a,b))}
-  else{a.hp-=10+hgR()*20+8*b.wp;b.hp-=hgR()*5;
-    if(a.hp<=0)hgKill(a,b,hgF(hgP(HKILL[b.wp])+' Si era messo contro quello sbagliato.',b,a));
-    else hgLog('ev',hgF(hgP(HMISS),a,b))}}
+  if(A>=B){const dmg=(12+hgR()*20+12*a.wp+(sur?15:0))*(G.r<2?3.2:1);b.hp-=dmg;a.hp-=hgR()*5;
+    if(b.hp<=0)hgKill(b,a,hgF(hgT("k"+a.wp,HKILL[a.wp])+(sur?" Alle spalle, senza che se lo aspettasse.":""),a,b));
+    else{hgL("ev",hgF(hgT("hu",X.hurt),a,b),z,[a.id,b.id]);hgFlee(b,z)}}
+  else{a.hp-=8+hgR()*14+6*b.wp;b.hp-=hgR()*4;
+    if(a.hp<=0)hgKill(a,b,hgF(hgT("k"+b.wp,HKILL[b.wp])+" Si era messo contro quello sbagliato.",b,a));
+    else{hgL("ev",hgF(hgT("mi",X.miss),a,b),z,[a.id,b.id]);hgFlee(a,z)}}}
+function hgArrive(t){const G=HG.g;t.mem[t.z]=(t.mem[t.z]||0)+1;
+  const tp=G.tp[t.z]||[],ix=tp.findIndex(i=>i!==t.id&&!(G.T[i].g&&G.T[i].g===t.g));
+  if(ix>=0){const o=G.T[tp.splice(ix,1)[0]];t.hp-=20+hgR()*25;hgL("ev",hgF(hgT("tn",X.trapon),o,t,"",t.z),t.z,[o.id,t.id]);if(t.hp<=0){hgKill(t,o,hgF("{b} muore dissanguinato a {z}, nella trappola di {a}.",o,t,"",t.z));return}}
+  const am=G.T.find(x=>x.a&&x.amb>0&&x.z===t.z&&x!==t&&!(x.g&&x.g===t.g));
+  if(am&&t.a){am.amb=0;hgL("ev",hgF(hgT("ah",X.ambhit),am,t,"",t.z),t.z,[am.id,t.id]);hgFight(am,t,true)}}
 function hgBot(t){
-  const G=HG.g,day=Math.floor(G.r/4)+1,here=G.T.filter(x=>x.a&&x.z===t.z&&x!==t);
+  const G=HG.g,day=Math.floor(G.r/4)+1,T=G.T,here=T.filter(x=>x.a&&x.z===t.z&&x!==t);
   const al=here.filter(x=>t.g&&x.g===t.g),foes=here.filter(x=>!(t.g&&x.g===t.g)),open=HADJ[t.z].filter(i=>!G.zc.includes(i));
-  const safe=hgNear(t.z,i=>!G.zc.includes(i)&&(!G.haz||G.haz.z!==i),G);
-  if(G.zc.includes(t.z)||(G.haz&&G.haz.z===t.z))return{k:'move',z:hgStep(t.z,safe<0?0:safe,G)};
-  const alive=G.T.filter(x=>x.a);
-  if(al.length&&(alive.every(x=>x.g&&x.g===t.g)?hgR()<0.6:hgR()<(0.04+(alive.length<=6?0.14:0)+(t.f<25?0.1:0))))return{k:'betray',to:hgP(al).id};
-  if(t.w<28){if(HZ[t.z].w)return{k:'drink'};const z=hgNear(t.z,i=>HZ[i].w,G);if(z>=0)return{k:'move',z:hgStep(t.z,z,G)}}
-  if(t.f<25){if(HZ[t.z].f)return{k:'forage'};const z=hgNear(t.z,i=>HZ[i].f>0,G);if(z>=0)return{k:'move',z:hgStep(t.z,z,G)}}
-  if(G.lz[t.z]>0&&t.wp<2&&hgR()<(G.r<2?0.7:0.45))return{k:'loot'};
-  if(foes.length){const est=(t.hp/100)*(1+0.45*t.wp)*t.sk,tg=foes.slice().sort((a,b)=>((a.hp/100)*(1+0.45*a.wp)*a.sk)-((b.hp/100)*(1+0.45*b.wp)*b.sk))[0],te=(tg.hp/100)*(1+0.45*tg.wp)*tg.sk;
-    if(!t.g&&foes.length&&hgR()<0.22&&G.r>1)return{k:'prop',to:tg.id};
-    if(hgR()<t.ag*(est>=te?1:0.45)+(G.r<2?0.25:0))return{k:'atk',to:tg.id};
-    if(t.hp<45&&open.length)return{k:'move',z:hgP(open)};
-    return{k:'hide'}}
-  if(t.hp<50&&hgR()<0.65)return{k:'rest'};
-  if(t.g&&!al.length){const m=G.T.find(x=>x.a&&x!==t&&x.g===t.g);if(m&&hgR()<0.65)return{k:'move',z:hgStep(t.z,m.z,G)}}
-  if(day>=3&&t.z!==0&&hgR()<0.6)return{k:'move',z:hgStep(t.z,0,G)};
-  const x=hgR();if(x<0.28&&open.length)return{k:'move',z:hgP(open)};if(x<0.5)return{k:'forage'};if(x<0.62&&HZ[t.z].w)return{k:'drink'};if(x<0.8)return{k:'hide'};return{k:'rest'}}
+  const alive=T.filter(x=>x.a),pop=i=>alive.filter(x=>x.z===i).length;
+  if(G.zc.includes(t.z)||(G.haz&&G.haz.z===t.z)){const s=hgNear(t.z,i=>!G.zc.includes(i)&&(!G.haz||G.haz.z!==i),G);return{k:"move",z:hgStep(t.z,s<0?0:s,G)}}
+  if(al.length){const lone=alive.every(x=>x.g&&x.g===t.g);const p=lone?0.55:0.015+(alive.length<=6?0.08:0)+(t.f<25?0.06:0);if(hgR()<p*(t.tr===5?2.2:t.tr===3?0.15:1))return{k:"betray",to:hgP(al).id}}
+  if(G.r<2&&t.z===0){if(G.lz[0]>0&&hgR()<(t.tr===1?0.15:0.3))return{k:"loot"};if(t.tr===1&&open.length&&hgR()<0.7)return{k:"move",z:hgP(open)}}
+  if(t.w<28){if(HZ[t.z].w)return{k:"drink"};const z=hgNear(t.z,i=>HZ[i].w,G);if(z>=0&&hgR()<0.9)return{k:"move",z:hgStep(t.z,z,G)};return{k:"forage"}}
+  if(t.f<25){if(HZ[t.z].f)return{k:"forage"};const z=hgNear(t.z,i=>HZ[i].f>0,G);if(z>=0)return{k:"move",z:hgStep(t.z,z,G)}}
+  const seen=foes.filter(x=>(!x.hid||hgR()<0.2)&&hgR()<(G.r<2?0.95:0.7));
+  if(seen.length){
+    const pv=x=>(x.hp/100)*(1+0.45*x.wp)*x.sk,est=pv(t),tg=hgR()<0.7?hgP(seen):seen.slice().sort((a,b)=>pv(a)-pv(b))[0],te=pv(tg);
+    if(!t.g&&G.r>1&&hgR()<0.16+(t.tr===3?0.1:0))return{k:"prop",to:tg.id};
+    if(hgR()<t.ag*(est>=te?1:0.35)*(G.r<2?1.15:0.8)+(G.r<2?0.45:0))return{k:"atk",to:tg.id};
+    if(open.length&&(t.hp<55||t.tr===1||est<te*0.8))return{k:"move",z:hgP(open)};
+    return hgR()<0.5?{k:"hide"}:{k:"amb"}}
+  if(G.lz[t.z]>0&&t.wp<2&&hgR()<0.4)return{k:"loot"};
+  if(t.hp<55&&hgR()<0.7)return{k:"rest"};
+  if(!t.goal||t.goal.u<=G.r){const x=hgR(),camp=t.tr===1?0.6:t.tr===4?0.45:0.3,hunt=(t.ag>0.55&&t.wp>=1)?0.4:0.12;
+    t.goal={k:x<camp?"camp":x<camp+hunt?"hunt":"roam",u:G.r+2+Math.floor(hgR()*3)}}
+  const gk=t.goal.k;
+  if(t.g&&!al.length){const m=T.find(x=>x.a&&x!==t&&x.g===t.g);if(m&&hgR()<0.6)return{k:"move",z:hgStep(t.z,m.z,G)}}
+  if(gk==="hunt"&&open.length){let best=-1,bp=0;HZ.forEach((_,i)=>{if(i===t.z||G.zc.includes(i))return;const p=pop(i);if(p>bp){bp=p;best=i}});if(best>=0&&hgR()<0.8)return{k:"move",z:hgStep(t.z,best,G)}}
+  if(gk==="roam"&&open.length){const sc=open.map(i=>({i,s:(t.mem[i]||0)*1.2+(t.tr===1?pop(i)*1.5:0)+hgR()*2})).sort((a,b)=>a.s-b.s);return{k:"move",z:sc[0].i}}
+  const x=hgR();if(x<0.3&&HZ[t.z].w)return{k:"drink"};if(x<0.55)return{k:"forage"};if(x<0.75)return{k:"hide"};if(x<0.82&&t.wp>=1)return{k:"amb"};return{k:"rest"}}
 function hgDo(t,a){
-  const G=HG.g;if(!t.a)return;const T=G.T;
-  if(a.k==='move'&&a.z!=null&&a.z!==t.z){t.z=a.z;return}
-  if(a.k==='hide'){t.hid=true;return}
-  if(a.k==='rest'){t.hp=Math.min(100,t.hp+14);return}
-  if(a.k==='drink'){if(HZ[t.z].w)t.w=Math.min(100,t.w+60);else t.w=Math.min(100,t.w+8);return}
-  if(a.k==='forage'){const r=HZ[t.z].f;t.f=Math.min(100,t.f+(r===2?40:r===1?26:10)*(0.6+hgR()*0.8));return}
-  if(a.k==='loot'){if(G.lz[t.z]<=0){t.f=Math.min(100,t.f+5);return}G.lz[t.z]--;const x=hgR();
-    if(x<0.6){const w=Math.min(3,1+Math.floor(hgR()*3.4));if(w>t.wp){t.wp=w;hgLog('ev','<b>'+esc(t.n)+'</b> afferra '+(w===1?'un sasso di peperino':w===2?hgP(['un coltello','un\u2019ascia','un forcone']):hgP(['un arco','una balestra']))+' dal mucchio.')}}
-    else if(x<0.8)t.f=Math.min(100,t.f+30);else t.w=Math.min(100,t.w+30);return}
+  const G=HG.g;if(!t.a)return;const T=G.T,z=t.z;
+  const hum=T.some(x=>x.h&&x.a&&x!==t&&x.z===z),mun=t.h||hum||(!hgFog()&&hgR()<0.15);
+  if(a.k==="move"&&a.z!=null&&a.z!==z){
+    if(t.h||hum)hgL("ev",hgF(hgT("go",X.go),t,null,"",a.z),z,[t.id]);
+    t.z=a.z;
+    if(t.h)hgL("atm",hgT("zf"+t.z,HZF[t.z]),t.z,[t.id]);
+    if(T.some(x=>x.h&&x.a&&x!==t&&x.z===t.z)||(!hgFog()&&hgR()<0.25))hgL("ev",hgF(hgT("cm",X.come),t,null,"",t.z),t.z,[t.id]);
+    hgArrive(t);return}
+  if(a.k==="hide"){t.hid=true;if(mun)hgL("ev",hgF(hgT("hi",X.hide),t),z,[t.id]);return}
+  if(a.k==="amb"){t.amb=2;t.hid=true;if(mun)hgL("ev",hgF(hgT("am",X.amb),t),z,[t.id]);return}
+  if(a.k==="trap"){(G.tp[z]=G.tp[z]||[]).push(t.id);t.hid=true;if(mun)hgL("ev",hgF(hgT("ts",X.trapset),t),z,[t.id]);return}
+  if(a.k==="obs"){const L=HADJ[z].concat([z]).map(i=>{const ts=T.filter(x=>x.a&&x.z===i&&x!==t&&(!x.hid||hgR()<0.15));return"<i>"+esc(HZ[i].s)+(i===z?" (qui)":"")+"</i>: "+(ts.length?ts.map(NB).join(", "):"nessuno")});hgL("ev",hgF(hgT("ob",X.obs),t)+"<br>"+L.join("<br>"),z,[t.id]);t.hid=true;return}
+  if(a.k==="rest"){t.hp=Math.min(100,t.hp+14);if(mun)hgL("ev",hgF(hgT("re",X.rest),t),z,[t.id]);return}
+  if(a.k==="drink"){if(HZ[z].w){t.w=Math.min(100,t.w+60);if(mun)hgL("ev",hgF(hgT("dr",X.drink),t),z,[t.id])}else t.w=Math.min(100,t.w+8);return}
+  if(a.k==="forage"){const r=HZ[z].f;t.f=Math.min(100,t.f+(r===2?40:r===1?26:10)*(0.6+hgR()*0.8));if(hgR()<0.3)t.w=Math.min(100,t.w+14);if(mun)hgL("ev",hgF(hgT("fo",X.forage),t),z,[t.id]);return}
+  if(a.k==="loot"){if(G.lz[z]<=0){t.f=Math.min(100,t.f+5);return}G.lz[z]--;const x=hgR();
+    if(x<0.6){const w=Math.min(3,1+Math.floor(hgR()*3.4));if(w>t.wp){t.wp=w;hgL("ev",hgF(hgT("lo",X.loot),t,null,w===1?"un sasso di peperino":w===2?hgP(["un coltello","un'ascia","un forcone"]):hgP(["un arco","una balestra"])),z,[t.id])}}
+    else if(x<0.8){t.f=Math.min(100,t.f+30);if(mun)hgL("ev",hgF(hgT("fd",X.food),t),z,[t.id])}else t.w=Math.min(100,t.w+30);return}
   const o=a.to!=null?T[a.to]:null;
-  if(a.k==='atk'&&o&&o.a&&o.z===t.z){hgFight(t,o,false);return}
-  if(a.k==='betray'&&o&&o.a&&o.z===t.z){hgEv({t:'bet',a:t.id,b:o.id});hgLog('ev','<b>'+esc(t.n)+'</b> tradisce <b>'+esc(o.n)+'</b>: l’alleanza è finita.');t.g=0;hgFight(t,o,true);if(o.a)o.g=0;return}
-  if(a.k==='prop'&&o&&o.a&&o.z===t.z&&!o.g&&!t.g){
-    if(o.h){o.prop.push(t.id);hgLog('ev','<b>'+esc(t.n)+'</b> propone un’alleanza a <b>'+esc(o.n)+'</b>.')}
-    else if(hgR()<0.5)hgAlly(t,o);else hgLog('ev','<b>'+esc(o.n)+'</b> rifiuta l’alleanza di <b>'+esc(t.n)+'</b>.')}}
-function hgAlly(a,b){hgEv({t:'ally',a:a.id,b:b.id});const G=HG.g,id=(G.gid=(G.gid||0)+1);a.g=id;b.g=id;hgLog('ally','<b>'+esc(a.n)+'</b> e <b>'+esc(b.n)+'</b> stringono un’alleanza.')}
+  if(a.k==="atk"&&o&&o.a&&o.z===z){hgFight(t,o,false);return}
+  if(a.k==="betray"&&o&&o.a&&o.z===z){hgEv({t:"bet",a:t.id,b:o.id});hgL("ev",hgF(hgT("bt",X.bet),t,o),z,[t.id,o.id]);t.g=0;hgFight(t,o,true);if(o.a)o.g=0;return}
+  if(a.k==="prop"&&o&&o.a&&o.z===z&&!o.g&&!t.g){
+    hgL("ev",hgF(hgT("ap",X.alp),t,o),z,[t.id,o.id]);
+    if(o.h){o.prop.push(t.id)}
+    else if(hgR()<0.5)hgAlly(t,o);else hgL("ev",hgF(hgT("rf",X.rif),t,o),z,[t.id,o.id])}}
+function hgAlly(a,b){hgEv({t:"ally",a:a.id,b:b.id});const G=HG.g,id=(G.gid=(G.gid||0)+1);a.g=id;b.g=id;hgL("ally",hgF(hgT("ay",X.aly),a,b),a.z,[a.id,b.id])}
 function hgRecap(){
-  const G=HG.g,d=Math.floor(G.r/4)+1,r0=(d-1)*4,E=(G.ev||[]).filter(e=>e.r>=r0&&e.r<=G.r),N=id=>'<b>'+esc(G.T[id].n)+'</b>',al=G.T.filter(t=>t.a);
-  const ks=E.filter(e=>e.t==='kill'),P=[];
-  const CA={sete:' morto di sete',fame:' morto di fame',zona:' rimasto nella zona chiusa',haz:' travolto dai pericoli dell’arena'};
-  if(!ks.length)P.push(hgP(['Giornata strana a Soriano: nessun colpo di cannone. I tributi si studiano, si nascondono e contano le provviste.','Silenzio sospetto sul paese: nessuna vittima oggi. Ma fame e sete lavorano al posto dei Gamemaker.']));
-  else if(d===1)P.push('Il Cornucopia in Piazza ha fatto quello che doveva: '+ks.length+' tribut'+(ks.length===1?'o è caduto':'i sono caduti')+' tra il bagno di sangue e la prima notte.');
-  else P.push(hgP(ks.length>=4?['Una giornata di carneficina: '+ks.length+' morti.','Soriano ha sentito '+ks.length+' colpi di cannone. Nessuno dorme tranquillo.']:['Il paese conta '+ks.length+(ks.length===1?' nuova vittima.':' nuove vittime.'),'Giornata violenta, con '+ks.length+(ks.length===1?' morto.':' morti.')]));
-  if(ks.length)P.push('Sono caduti: '+ks.slice(0,7).map(e=>N(e.b)+(e.a>=0?' per mano di '+N(e.a):CA[e.c])+' ('+esc(HZ[e.z].s)+')').join('; ')+(ks.length>7?'; e altri '+(ks.length-7):'')+'.');
+  const G=HG.g,d=Math.floor(G.r/4)+1,r0=(d-1)*4,E=(G.ev||[]).filter(e=>e.r>=r0&&e.r<=G.r),N=id=>NB(G.T[id]),al=G.T.filter(t=>t.a);
+  const ks=E.filter(e=>e.t==="kill"),P=[];
+  const CA={sete:" morto di sete",fame:" morto di fame",zona:" rimasto nella zona chiusa",haz:" travolto dai pericoli dell'arena"};
+  if(!ks.length)P.push(hgT("rc0",["Giornata strana a Soriano: nessun colpo di cannone. I tributi si studiano, si nascondono e contano le provviste.","Silenzio sospetto sul paese: nessuna vittima. Ma fame e sete lavorano al posto dei Gamemaker.","Il sole tramonta senza un solo sparo. È la quiete che precede qualcosa."]));
+  else if(d===1)P.push("Il Cornucopia in Piazza ha fatto quello che doveva: "+ks.length+" tribut"+(ks.length===1?"o è caduto":"i sono caduti")+" tra il bagno di sangue e la prima notte.");
+  else P.push(hgT("rc1",ks.length>=4?["Una giornata di carneficina: "+ks.length+" morti.","Soriano ha sentito "+ks.length+" colpi di cannone. Nessuno dorme tranquillo."]:["Il paese conta "+ks.length+(ks.length===1?" nuova vittima.":" nuove vittime."),"Giornata violenta, con "+ks.length+(ks.length===1?" morto.":" morti.")]));
+  if(ks.length)P.push(hgT("rc2",["Nel cielo compaiono i volti dei caduti:","Si accendono nel cielo le facce di chi non c'è più:","Una per una, le immagini dei morti illuminano la notte:"])+" "+ks.slice(0,7).map(e=>N(e.b)+(e.a>=0?" per mano di "+N(e.a):CA[e.c])+" ("+esc(HZ[e.z].s)+")").join("; ")+(ks.length>7?"; e altri "+(ks.length-7):"")+".");
   const kc={};ks.forEach(e=>{if(e.a>=0)kc[e.a]=(kc[e.a]||0)+1});const top=Object.keys(kc).sort((a,b)=>kc[b]-kc[a])[0];
-  if(top&&kc[top]>=2)P.push(N(+top)+' è il più letale del giorno con '+kc[top]+' uccisioni.');
-  const bt=E.filter(e=>e.t==='bet');if(bt.length)P.push(bt.slice(0,2).map(e=>N(e.a)+' ha tradito '+N(e.b)).join(', ')+'. Fidarsi, a Soriano, è un lusso.');
-  const ay=E.filter(e=>e.t==='ally');if(ay.length)P.push((ay.length===1?'Nasce un’alleanza: ':'Nascono '+ay.length+' alleanze, tra cui ')+ay.slice(0,2).map(e=>N(e.a)+' e '+N(e.b)).join('; ')+'.');
-  const hz=E.filter(e=>e.t==='haz');if(hz.length)P.push('I Gamemaker hanno colpito '+hz.map(e=>esc(HZ[e.z].s)).join(' e ')+'.');
-  const cl=E.filter(e=>e.t==='close');if(cl.length)P.push('Chiusa '+cl.map(e=>'<b>'+esc(HZ[e.z].s)+'</b>').join(', ')+': l’arena si stringe.');
-  const gf=E.filter(e=>e.t==='gift');if(gf.length)P.push('Gli sponsor premiano '+gf.slice(0,4).map(e=>N(e.a)).join(', ')+'.');
-  if(G.over)P.push(G.win?'È finita. L’ultimo in piedi è '+N(G.win.id)+' del Distretto '+G.win.d+', con '+G.win.k+' uccisioni.':'È finita, e a Soriano non è rimasto nessuno.');
-  else{P.push('Restano <b>'+al.length+'</b> tributi in vita.');G.T.filter(t=>t.h).forEach(t=>P.push(t.a?N(t.id)+': vita '+Math.round(t.hp)+', cibo '+Math.round(t.f)+', acqua '+Math.round(t.w)+', a '+esc(HZ[t.z].s)+'.':N(t.id)+' è morto.'))}
-  G.log.push({r:G.r,k:'rec',txt:'<b>📜 '+(G.over?'Cronaca finale · Giorno '+d:'Cronaca del giorno '+d)+'</b><br>'+P.join(' ')})}
+  if(top&&kc[top]>=2)P.push(N(+top)+" è il più letale del giorno con "+kc[top]+" uccisioni.");
+  const bt=E.filter(e=>e.t==="bet");if(bt.length)P.push(bt.slice(0,2).map(e=>N(e.a)+" ha tradito "+N(e.b)).join(", ")+". Fidarsi, a Soriano, è un lusso.");
+  const ay=E.filter(e=>e.t==="ally");if(ay.length)P.push((ay.length===1?"Nasce un'alleanza: ":"Nascono "+ay.length+" alleanze, tra cui ")+ay.slice(0,2).map(e=>N(e.a)+" e "+N(e.b)).join("; ")+".");
+  const hz=E.filter(e=>e.t==="haz");if(hz.length)P.push("I Gamemaker hanno colpito "+hz.map(e=>esc(HZ[e.z].s)).join(" e ")+".");
+  const cl=E.filter(e=>e.t==="close");if(cl.length)P.push("Chiusa "+cl.map(e=>"<b>"+esc(HZ[e.z].s)+"</b>").join(", ")+": l'arena si stringe.");
+  const gf=E.filter(e=>e.t==="gift");if(gf.length)P.push("Gli sponsor premiano "+gf.slice(0,4).map(e=>N(e.a)).join(", ")+".");
+  if(G.over)P.push(G.win?"È finita. L'ultimo in piedi è "+N(G.win.id)+" del Distretto "+G.win.d+", con "+G.win.k+" uccisioni.":"È finita, e a Soriano non è rimasto nessuno.");
+  else{P.push("Restano <b>"+al.length+"</b> tributi in vita.");G.T.filter(t=>t.h).forEach(t=>P.push(t.a?N(t.id)+": vita "+Math.round(t.hp)+", cibo "+Math.round(t.f)+", acqua "+Math.round(t.w)+", a "+esc(HZ[t.z].s)+".":N(t.id)+" è morto."))}
+  G.log.push({r:G.r,k:"rec",txt:"<b>📜 "+(G.over?"Cronaca finale · Giorno "+d:"Cronaca del giorno "+d)+"</b><br>"+P.join(" "),v:1})}
 function hgRound(){
   const G=HG.g;if(G.over)return;
-  const r=G.r,day=Math.floor(r/4)+1,ph=r%4,PH=['Alba','Giorno','Sera','Notte'];
-  hgLog('hdr','Giorno '+day+' · '+PH[ph]);G.fz=[];
-  if(ph===0&&day>=3){const open=HZ.map((_,i)=>i).filter(i=>!G.zc.includes(i)&&i!==0);if(open.length>2){const zi=open.sort((a,b)=>hgD(b,0)-hgD(a,0))[0];G.zc.push(zi);hgEv({t:'close',z:zi});hgLog('sys','I Gamemaker chiudono <b>'+HZ[zi].s+'</b>: chi resta lì dentro non esce vivo.')}}
-  if(G.haz){const h=G.haz;G.haz=null;const ht=HHAZ[h.t];let n=0;hgEv({t:'haz',z:h.z,h:h.t});G.T.filter(x=>x.a&&x.z===h.z).forEach(x=>{x.hp-=30+hgR()*45;n++;if(x.hp<=0)hgKill(x,null,'<b>'+esc(x.n)+'</b> muore '+ht[1]+' a '+HZ[h.z].s+'.')});if(!n)hgLog('sys',ht[0]+' ha colpito '+HZ[h.z].s+', ma non c’era nessuno.')}
-  const order=hgSh(G.T.filter(t=>t.a));
-  order.forEach(t=>{if(!t.a)return;const a=t.h&&G.hc[t.id]?G.hc[t.id]:hgBot(t);hgDo(t,a)});
-  G.T.filter(t=>t.a&&G.zc.includes(t.z)).forEach(t=>{t.hp-=35;if(t.hp<=0)hgKill(t,null,'<b>'+esc(t.n)+'</b> è rimasto in una zona chiusa e non ne è uscito.')});
-  if(ph===1)G.T.filter(t=>t.a).forEach(t=>{if(hgR()<Math.min(0.28,0.03+t.pop)){const g=hgP(HGIFT);hgEv({t:'gift',a:t.id});hgLog('sp','Un paracadute argentato scende su <b>'+esc(t.n)+'</b>: '+g[0]+'.');if(g[1]==='w')t.w=100;else if(g[1]==='f')t.f=100;else if(g[1]==='h')t.hp=Math.min(100,t.hp+45);else t.wp=Math.max(t.wp,+g[1][1])}});
-  if(hgR()<0.24&&r>=2){const oz=HZ.map((_,i)=>i).filter(i=>!G.zc.includes(i));const z=hgP(oz),t=Math.floor(hgR()*HHAZ.length);G.haz={z,t};hgLog('sys','<b>⚠ '+HHAZ[t][0]+'</b> sta per colpire <b>'+HZ[z].s+'</b>.')}
-  G.T.filter(t=>t.a).forEach(t=>{t.hid=false;t.f-=5;t.w-=8;if(t.w<=0){t.w=0;t.hp-=12;if(t.hp<=0)hgKill(t,null,'<b>'+esc(t.n)+'</b> muore di sete, la lingua gonfia e le labbra spaccate.')}
-    if(t.a&&t.f<=0){t.f=0;t.hp-=6;if(t.hp<=0)hgKill(t,null,'<b>'+esc(t.n)+'</b> muore di fame, ridotto pelle e ossa.')}
+  const r=G.r,day=Math.floor(r/4)+1,ph=r%4;
+  hgL("hdr","Giorno "+day+" · "+PHN[ph],null,null,true);G.fz=[];
+  if(ph===0&&day>=4){const open=HZ.map((_,i)=>i).filter(i=>!G.zc.includes(i)&&i!==0);if(open.length>2){const zi=open.sort((a,b)=>hgD(b,0)-hgD(a,0))[0];G.zc.push(zi);hgEv({t:"close",z:zi});hgL("sys","I Gamemaker chiudono <b>"+HZ[zi].s+"</b>: chi resta lì dentro non esce vivo.",zi,null,true)}}
+  if(G.haz){const h=G.haz;G.haz=null;const ht=HHAZ[h.t];let n=0;hgEv({t:"haz",z:h.z,h:h.t});G.T.filter(x=>x.a&&x.z===h.z).forEach(x=>{x.hp-=30+hgR()*45;n++;if(x.hp<=0)hgKill(x,null,hgF(hgT("hd"+h.t,ht.dm),null,x,"",h.z))});if(!n)hgL("sys",ht.a+" ha colpito <i>"+esc(HZ[h.z].s)+"</i>, ma non c'era nessuno.",h.z,null)}
+  G.T.filter(t=>t.a&&t.h).forEach(t=>hgL("atm",PHT[ph]+" "+hgT("zf"+t.z,HZF[t.z]),t.z,[t.id]));
+  const plans={};
+  G.T.filter(t=>t.a).forEach(t=>{
+    if(t.h){plans[t.id]=G.hc[t.id]||{k:"hide"};return}
+    let p=null;
+    if(t.g){const ld=G.T.find(x=>x.a&&x.g===t.g&&x.id<t.id&&x.z===t.z&&!x.h);if(ld&&plans[ld.id]&&["move","hide","forage","drink","rest","amb"].includes(plans[ld.id].k)&&hgR()<0.75)p=plans[ld.id]}
+    plans[t.id]=p||hgBot(t)});
+  hgSh(G.T.filter(t=>t.a)).forEach(t=>{if(t.a)hgDo(t,plans[t.id])});
+  G.T.filter(t=>t.a&&G.zc.includes(t.z)).forEach(t=>{t.hp-=35;if(t.hp<=0)hgKill(t,null,"<b>"+esc(t.n)+"</b> è rimasto in una zona chiusa e non ne è uscito.")});
+  if(ph>=2){const seen=new Set();G.T.filter(t=>t.a&&t.g).forEach(t=>{const k=t.g+":"+t.z;if(seen.has(k))return;const al=G.T.filter(x=>x.a&&x.g===t.g&&x.z===t.z);if(al.length>=2&&hgR()<0.45){seen.add(k);const s=hgSh(al);hgDlg(s[0],s[1],0,t.z)}})}
+  if(ph===1)G.T.filter(t=>t.a).forEach(t=>{if(hgR()<Math.min(0.28,0.03+t.pop)){const g=hgP(HGIFT);hgEv({t:"gift",a:t.id});hgL("sp",hgF(hgT("sp",X.sp),t,null,g[0]),t.z,[t.id]);if(g[1]==="w")t.w=100;else if(g[1]==="f")t.f=100;else if(g[1]==="h")t.hp=Math.min(100,t.hp+45);else t.wp=Math.max(t.wp,+g[1][1])}});
+  if(hgR()<0.22&&r>=3){const oz=HZ.map((_,i)=>i).filter(i=>!G.zc.includes(i)),z=hgP(oz),t=Math.floor(hgR()*HHAZ.length);G.haz={z,t};hgL("sys","<b>⚠</b> "+hgF(hgT("ha"+t,HHAZ[t].an),null,null,"",z),z,null,true)}
+  G.T.filter(t=>t.a).forEach(t=>{t.hid=false;if(t.amb>0)t.amb--;t.f-=4;t.w-=6;if(t.w<=0){t.w=0;t.hp-=12;if(t.hp<=0)hgKill(t,null,"<b>"+esc(t.n)+"</b> muore di sete, la lingua gonfia e le labbra spaccate.")}
+    if(t.a&&t.f<=0){t.f=0;t.hp-=6;if(t.hp<=0)hgKill(t,null,"<b>"+esc(t.n)+"</b> muore di fame, ridotto pelle e ossa.")}
     if(t.a&&t.f>55&&t.w>55)t.hp=Math.min(100,t.hp+3)});
-  const dd=G.T.filter(t=>!t.a&&t.dd===r).length;if(dd)hgLog('sys','🔔 '+(dd===1?'Un colpo di cannone.':dd+' colpi di cannone.'));
+  const dd=G.T.filter(t=>!t.a&&t.dd===r).length;if(dd)hgL("sys","🔔 "+(dd===1?hgT("can",["Un colpo di cannone rimbomba tra i vicoli.","Un colpo di cannone: qualcuno è caduto.","Il cannone tuona una volta, e il paese ammutolisce."]):dd+" colpi di cannone, uno dopo l'altro.")+"",null,null,true);
   const al=G.T.filter(t=>t.a);
-  if(al.length<=1){G.over=true;G.win=al[0]||null;hgLog('sys',al[0]?'<b>'+esc(al[0].n)+'</b> (Distretto '+al[0].d+') è l’ultimo sopravvissuto. Soriano ha il suo vincitore.':'Nessun sopravvissuto. Soriano resta vuota.')}
-  if(G.over||ph===3)hgRecap();G.r++;HG.pf=G.fz.slice();hgQueue();hgSave()}
+  if(al.length<=1){G.over=true;G.win=al[0]||null;hgL("sys",al[0]?"<b>"+esc(al[0].n)+"</b> (Distretto "+al[0].d+") è l'ultimo sopravvissuto. Soriano ha il suo vincitore.":"Nessun sopravvissuto. Soriano resta vuota.",null,null,true)}
+  if(G.over||ph===3){hgRecap();const r0=(day-1)*4;G.log.forEach(l=>{if(l.r>=r0)l.v=1});hgSnap()}
+  else if(!hgFog()){G.log.forEach(l=>{l.v=1});hgSnap()}
+  G.r++;HG.pf=G.fz.slice();hgQueue();hgSave()}
 const hgBarC=v=>v>60?'#7fc8a0':v>30?'#e7b25a':'#e5675c';
 const hgBar=(l,v)=>'<span class="hgb"><i style="width:'+Math.max(0,Math.min(100,Math.round(v)))+'%;background:'+hgBarC(v)+'"></i><em>'+l+'</em></span>';
 function hgMapHtml(){
@@ -3024,10 +3103,10 @@ function hgZoneUpd(){const G=HG.g,fz=HG.pf||[];HG.pf=null;
     e.className='hz'+(cl?' cl':'')+(hz?' hw':'')+(i===0?' cn':'')+(fz.includes(i)?' fl':'');
     e.firstChild.textContent=z.s+(cl?' ✕':'')+(hz?' ⚠':'')});}
 function hgMarkers(){
-  const G=HG.g,mi=$('#hmi');if(!mi)return;const by={};G.T.forEach(t=>{if(t.a)(by[t.z]=by[t.z]||[]).push(t)});
+  const G=HG.g,mi=$('#hmi');if(!mi)return;const V={};G.T.forEach(t=>{V[t.id]=hgView(t)});const by={};G.T.forEach(t=>{const v=V[t.id];if(v.a)(by[v.z]=by[v.z]||[]).push(t)});
   G.T.forEach(t=>{let e=mi.querySelector('[data-t="'+t.id+'"]');
-    if(!t.a){if(e&&!e.classList.contains('dd')){e.classList.add('dd');e.textContent='✕';setTimeout(()=>e.remove(),1500)}return}
-    const ts=by[t.z],k=ts.indexOf(t),n=ts.length,an=k/n*6.283,rr=n>1?Math.min(46,10+n*5):0,p=HZP[t.z];
+    if(!V[t.id].a){if(e&&!e.classList.contains('dd')){e.classList.add('dd');e.textContent='✕';setTimeout(()=>e.remove(),1500)}return}
+    const vz=V[t.id].z,ts=by[vz],k=ts.indexOf(t),n=ts.length,an=k/n*6.283,rr=n>1?Math.min(46,10+n*5):0,p=HZP[vz];
     const tr='translate('+Math.round(p[0]+Math.cos(an)*rr-11)+'px,'+Math.round(p[1]+Math.sin(an)*rr-11)+'px)';
     if(!e){e=document.createElement('i');e.dataset.t=t.id;e.textContent=t.d;e.className='hm mk'+(t.h?' hu':'');e.style.background='hsl('+hgHue(t,G.nd)+' 65% 48%)';e.style.transform=tr;mi.appendChild(e)}
     else e.style.transform=tr})}
@@ -3043,7 +3122,7 @@ function hgPanel(){
     else if(HG.sub==='atk'||HG.sub==='prop')h+='<div class="hch">'+(HG.sub==='atk'?fo.concat(al):fo.filter(x=>!x.g)).map(x=>'<button data-hg="do" data-k="'+HG.sub+'" data-to="'+x.id+'">'+esc(x.n)+'</button>').join('')+'<button data-hg="sub" data-u="">‹ indietro</button></div>';
     else{h+='<div class="hch">';
       if(HZ[t.z].w)h+='<button data-hg="do" data-k="drink">💧 Bevi</button>';
-      h+='<button data-hg="do" data-k="loot">'+(G.lz[t.z]>0?'🎒 Saccheggia':'🌰 Cerca cibo')+'</button><button data-hg="do" data-k="forage">🍞 Cerca provviste</button><button data-hg="do" data-k="hide">🫥 Nasconditi</button><button data-hg="do" data-k="rest">💤 Riposa</button><button data-hg="sub" data-u="move">🚶 Spostati…</button>';
+      h+='<button data-hg="do" data-k="loot">'+(G.lz[t.z]>0?'🎒 Saccheggia':'🌰 Cerca cibo')+'</button><button data-hg="do" data-k="forage">🍞 Cerca provviste</button><button data-hg="do" data-k="hide">🫥 Nasconditi</button><button data-hg="do" data-k="rest">💤 Riposa</button><button data-hg="do" data-k="obs">👁 Osserva</button><button data-hg="do" data-k="amb">🗡 Imboscata</button><button data-hg="do" data-k="trap">🪤 Trappola</button><button data-hg="sub" data-u="move">🚶 Spostati…</button>';
       if(fo.length)h+='<button data-hg="sub" data-u="atk">⚔ Attacca…</button>';
       if(fo.filter(x=>!x.g).length&&!t.g)h+='<button data-hg="sub" data-u="prop">🤝 Alleanza…</button>';
       if(al.length)h+='<button data-hg="do" data-k="betray" data-to="'+al[0].id+'">🗡 Tradisci '+esc(al[0].n)+'</button>';
@@ -3051,12 +3130,12 @@ function hgPanel(){
     return h+'</div>'}
   return'<div class="hpan"><div class="hch"><button class="hbig" data-hg="next">▶ Turno successivo</button><button class="hbig a'+(HG.auto?' on':'')+'" data-hg="auto">⏩ Auto</button></div></div>'}
 function hgPaint(){
-  const e=$('#hgw');if(!e)return;const G=HG.g,al=G.T.filter(t=>t.a).length;
-  $('#hgh').innerHTML='<div class="hgt"><span>Giorno '+(Math.floor(Math.max(G.r-1,0)/4)+1)+'</span><span>In vita <b>'+al+'</b>/'+G.T.length+'</span><span>Zone chiuse '+G.zc.length+'</span></div><div class="mseg">'+[['map','Mappa'],['log','Eventi'],['tr','Tributi']].map(x=>'<button data-hg="tab" data-u="'+x[0]+'" class="'+(HG.tab===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>';
+  const e=$('#hgw');if(!e)return;const G=HG.g,al=G.T.filter(t=>hgView(t).a).length;
+  $('#hgh').innerHTML='<div class="hgt"><span>Giorno '+(Math.floor(G.r/4)+1)+' · '+PHN[G.r%4]+'</span><span>In vita <b>'+al+'</b>'+(hgFog()?'*':'')+'/'+G.T.length+'</span><span>Zone chiuse '+G.zc.length+'</span></div><div class="mseg">'+[['map','Mappa'],['log','Eventi'],['tr','Tributi']].map(x=>'<button data-hg="tab" data-u="'+x[0]+'" class="'+(HG.tab===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>';
   const b=$('#hgb');
   if(HG.tab==='map'){if(!$('#hmap')){b.innerHTML=hgMapHtml();const m=$('#hmap');m.scrollLeft=Math.max(0,HZP[0][0]-m.clientWidth/2+30);m.scrollTop=Math.max(0,HZP[0][1]-m.clientHeight/2)}hgZoneUpd();hgMarkers()}
-  else if(HG.tab==='log'){const grp={};G.log.forEach(l=>{const q=grp[l.r]||(grp[l.r]={h:'',e:[]});if(l.k==='hdr')q.h=l.txt;else q.e.push(l)});b.innerHTML='<div class="hlog">'+Object.keys(grp).sort((x,y)=>y-x).map(r=>'<div class="hlh">'+(grp[r].h||'Inizio')+'</div>'+grp[r].e.map(l=>'<div class="hl '+l.k+'">'+l.txt+'</div>').join('')).join('')+'</div>'}
-  else b.innerHTML='<div class="mlist">'+G.T.slice().sort((a,b)=>(b.a-a.a)||(b.k-a.k)).map(t=>'<div class="htr'+(t.a?'':' dead')+'"><i class="hm" style="background:hsl('+hgHue(t,G.nd)+' 65% 48%);position:static;transform:none">'+t.d+'</i><span class="mt"><b>'+esc(t.n)+(t.h?' 👤':'')+'</b><small>'+(t.a?esc(HZ[t.z].s)+' · '+t.k+' uccisioni':'† '+(t.by?'ucciso da '+esc(t.by):esc((t.cs||'').slice(0,60)))+' · '+t.k+' uccisioni')+'</small></span>'+(t.a?'<span class="hst">'+hgBar('V',t.hp)+hgBar('C',t.f)+hgBar('A',t.w)+'</span>':'')+'</div>').join('')+'</div>';
+  else if(HG.tab==='log'){const grp={};G.log.forEach(l=>{if(!l.v)return;const q=grp[l.r]||(grp[l.r]={h:'',e:[]});if(l.k==='hdr')q.h=l.txt;else q.e.push(l)});b.innerHTML='<div class="hlog">'+Object.keys(grp).sort((x,y)=>y-x).map(r=>'<div class="hlh">'+(grp[r].h||'Inizio')+'</div>'+grp[r].e.map(l=>'<div class="hl '+l.k+'">'+l.txt+'</div>').join('')).join('')+'</div>'}
+  else{const fg=hgFog();b.innerHTML='<div class="mlist">'+G.T.slice().sort((x,y)=>(hgView(y).a-hgView(x).a)||(hgView(y).k-hgView(x).k)).map(t=>{const v=hgView(t),live=!fg||t.h;return'<div class="htr'+(v.a?'':' dead')+'"><i class="hm" style="background:hsl('+hgHue(t,G.nd)+' 65% 48%);position:static;transform:none">'+t.d+'</i><span class="mt"><b>'+esc(t.n)+(t.h?' 👤':'')+' <small style="font-weight:600">'+TRN[t.tr]+'</small></b><small>'+(v.a?esc(HZ[v.z].s)+' · '+v.k+' uccisioni':'† '+(v.by?'ucciso da '+esc(v.by):esc((v.cs||'').slice(0,60)))+' · '+v.k+' uccisioni')+'</small></span>'+(v.a&&live?'<span class="hst">'+hgBar('V',t.hp)+hgBar('C',t.f)+hgBar('A',t.w)+'</span>':'')+'</div>'}).join('')+'</div>'+(fg?'<div class="hatt">* Le informazioni sugli altri si aggiornano a fine giornata.</div>':'')}
   $('#hgp').innerHTML=hgPanel()+(G.log.some(l=>l.k==='rec')?'<button class="hrb" data-hg="rec">📜 Cronaca dei giorni</button>':'')}
 function hgSetup(){
   const c=HG.c||(HG.c=hgDefault());
@@ -3074,11 +3153,11 @@ function showHG(){
   HG.sub='';HG.tab=HG.tab||'map';
   const R=$('#root');R.oninput=null;
   R.onclick=e=>{const g=e.target.closest('[data-gb]');if(g){clearInterval(HG.auto);HG.auto=0;return showGames()}
-    const z=e.target.closest('[data-hz]');if(z&&!e.target.closest('[data-hg]')){const i=+z.dataset.hz,ts=HG.g.T.filter(t=>t.a&&t.z===i);openSheet('<h3 style="margin:0 0 6px;font-size:20px">'+esc(HZ[i].n)+'</h3><p class="hsub">'+(HG.g.zc.includes(i)?'Zona chiusa. ':'')+'Cibo: '+['scarso','discreto','abbondante'][HZ[i].f]+' · Acqua: '+(HZ[i].w?'sì':'no')+' · Bottino rimasto: '+HG.g.lz[i]+'</p><p>'+(ts.length?ts.map(t=>'<b>'+esc(t.n)+'</b> (D'+t.d+')').join(', '):'Nessuno qui.')+'</p>');return}
+    const z=e.target.closest('[data-hz]');if(z&&!e.target.closest('[data-hg]')){const i=+z.dataset.hz,ts=HG.g.T.filter(t=>{const v=hgView(t);return v.a&&v.z===i});openSheet('<h3 style="margin:0 0 6px;font-size:20px">'+esc(HZ[i].n)+'</h3><p class="hsub">'+(HG.g.zc.includes(i)?'Zona chiusa. ':'')+'Cibo: '+['scarso','discreto','abbondante'][HZ[i].f]+' · Acqua: '+(HZ[i].w?'sì':'no')+''+'</p><p>'+(ts.length?ts.map(t=>'<b>'+esc(t.n)+'</b> (D'+t.d+')').join(', '):'Nessuno qui.')+'</p>');return}
     const b=e.target.closest('[data-hg]');if(!b)return;const m=b.dataset.hg,G=HG.g;
     if(m==='tab'){HG.tab=b.dataset.u;hgPaint()}
-    else if(m==='setup'){clearInterval(HG.auto);HG.auto=0;if(Date.now()-(HG.cf||0)<4000){HG.g=null;try{lset('flat_hgs',null)}catch{}hgSetup()}else{HG.cf=Date.now();toast('Tocca ancora Nuova per abbandonare la partita')}}
-    else if(m==='new'){HG.g=null;try{lset('flat_hgs',null)}catch{}hgSetup()}
+    else if(m==='setup'){clearInterval(HG.auto);HG.auto=0;if(Date.now()-(HG.cf||0)<4000){HG.g=null;try{lset('flat_hgs2',null)}catch{}hgSetup()}else{HG.cf=Date.now();toast('Tocca ancora Nuova per abbandonare la partita')}}
+    else if(m==='new'){HG.g=null;try{lset('flat_hgs2',null)}catch{}hgSetup()}
     else if(m==='next'){hgRound();hgPaint()}
     else if(m==='auto'){if(HG.auto){clearInterval(HG.auto);HG.auto=0}else HG.auto=setInterval(()=>{const G=HG.g;if(!$('#hgw')||!G){clearInterval(HG.auto);HG.auto=0;return}if(G.over||G.hq.length){clearInterval(HG.auto);HG.auto=0;hgPaint();return}hgRound();hgPaint()},2200);hgPaint()}
     else if(m==='sub'){HG.sub=b.dataset.u;hgPaint()}
@@ -3190,7 +3269,7 @@ async function moveCommand(raw){
   if(!w.d)return'Per una task dimmi il giorno di scadenza.';
   const x=a.o.x;commit('task','[data-hl="t-'+x.id+'"]',()=>{x.due=w.d;tkPut(x);if($('#tkb'))paintTk()});
   return'Scadenza della task "'+x.t+'": '+tkDue(w.d).toLowerCase()+'.'}
-document.getElementById('vtag').textContent='v129'+(window.FLAAndroid&&FLAAndroid.ver?' · L'+FLAAndroid.ver():'');
+document.getElementById('vtag').textContent='v130'+(window.FLAAndroid&&FLAAndroid.ver?' · L'+FLAAndroid.ver():'');
 /* ---------- Parla con me (dall'hub) ---------- */
 /* ---------- cervello: impara le parole che gli insegni ---------- */
 let MEM=lget('flat_mem')||[],BR=lget('flat_brain')||[],brainPend='',brTs=lget('flat_brain_ts')||0,brT=null,brSync='off';
