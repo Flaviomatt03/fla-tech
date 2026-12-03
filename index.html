@@ -814,6 +814,7 @@ html[data-rx=doom3] .shape .nm{font:700 11px var(--tfont);letter-spacing:.2em;co
 .hm.mk{left:0;top:0;pointer-events:none;transition:transform .9s cubic-bezier(.45,.05,.25,1),opacity 1.2s,filter 1.2s;will-change:transform;z-index:2}.hm.dd{opacity:0;filter:grayscale(1) brightness(.6);background:#444!important}
 .hz.fl::before{animation:hgf 1s ease-out}@keyframes hgf{0%{background:#ff2b2bcc;box-shadow:0 0 0 0 #ff2b2b}100%{box-shadow:0 0 0 40px #ff2b2b00}}
 .hl.rec{background:var(--panel2);border-left:3px solid var(--green);line-height:1.6}.hrb{width:100%;border:0;border-radius:12px;background:var(--panel);color:inherit;font:700 14px var(--sans);padding:12px;cursor:pointer;margin-bottom:10px}
+.hl.stat{background:transparent;border:0;padding:0 12px 6px;color:var(--green);font-size:12px;font-weight:700}
 .hl.dlg{border-left:3px solid #8b9bd6;font-style:italic}.hl.atm{background:transparent;color:var(--dim);font-style:italic;padding:4px 12px;margin-bottom:2px}.hl.ev em{color:var(--dim)}
 </style>
 </head>
@@ -2889,6 +2890,7 @@ function tbTap(e){if(!TG)return;
   if(k[0]==='cre')tbShowCre(+k[1],+k[2],k[3]);else if(k[0]==='plc')tbShowPlc(+k[1],+k[2])}
 function showBoard(ai,lvl){tbNew();TG.ai=!!ai;TG.lvl=lvl==null?1:lvl;tbRender()}
 function showGames(){
+  {const rr=$('#root');rr.onclick=null;rr.oninput=null;clearInterval(HG.auto);HG.auto=0}
   $('#root').innerHTML='<header class="top"><button class="pill" data-gb="1">‹ App</button><div class="ttl">Minigiochi</div><div class="hbtns"></div></header><div class="apps"><div class="ggrid">'+
     GAMES.map(g=>'<button class="gcard" data-g="'+g.id+'" style="--gc:'+g.c+'"><svg viewBox="0 0 24 24">'+g.svg+'</svg><b>'+esc(g.n)+'</b><span>'+esc(g.d)+'</span>'+(g.soon?'<i>In arrivo</i>':'')+'</button>').join('')+
     '</div><div class="ahint">Qui metteremo i minigiochi, uno alla volta.</div></div>';
@@ -3035,7 +3037,7 @@ function hgDo(t,a){
   if(a.k==="rest"){t.hp=Math.min(100,t.hp+14);if(mun)hgL("ev",hgF(hgT("re",X.rest),t),z,[t.id]);return}
   if(a.k==="drink"){if(HZ[z].w){t.w=Math.min(100,t.w+60);if(mun)hgL("ev",hgF(hgT("dr",X.drink),t),z,[t.id])}else t.w=Math.min(100,t.w+8);return}
   if(a.k==="forage"){const r=HZ[z].f;t.f=Math.min(100,t.f+(r===2?40:r===1?26:10)*(0.6+hgR()*0.8));if(hgR()<0.3)t.w=Math.min(100,t.w+14);if(mun)hgL("ev",hgF(hgT("fo",X.forage),t),z,[t.id]);return}
-  if(a.k==="loot"){if(G.lz[z]<=0){t.f=Math.min(100,t.f+5);return}G.lz[z]--;const x=hgR();
+  if(a.k==="loot"){if(G.lz[z]<=0){hgDo(t,{k:"forage"});return}G.lz[z]--;const x=hgR();
     if(x<0.6){const w=Math.min(3,1+Math.floor(hgR()*3.4));if(w>t.wp){t.wp=w;hgL("ev",hgF(hgT("lo",X.loot),t,null,w===1?"un sasso di peperino":w===2?hgP(["un coltello","un'ascia","un forcone"]):hgP(["un arco","una balestra"])),z,[t.id])}}
     else if(x<0.8){t.f=Math.min(100,t.f+30);if(mun)hgL("ev",hgF(hgT("fd",X.food),t),z,[t.id])}else t.w=Math.min(100,t.w+30);return}
   const o=a.to!=null?T[a.to]:null;
@@ -3077,7 +3079,7 @@ function hgRound(){
     let p=null;
     if(t.g){const ld=G.T.find(x=>x.a&&x.g===t.g&&x.id<t.id&&x.z===t.z&&!x.h);if(ld&&plans[ld.id]&&["move","hide","forage","drink","rest","amb"].includes(plans[ld.id].k)&&hgR()<0.75)p=plans[ld.id]}
     plans[t.id]=p||hgBot(t)});
-  hgSh(G.T.filter(t=>t.a)).forEach(t=>{if(t.a)hgDo(t,plans[t.id])});
+  HG.ts=[];hgSh(G.T.filter(t=>t.a)).forEach(t=>{if(!t.a)return;const b=t.h?[t.f,t.w,t.hp,t.wp]:null;hgDo(t,plans[t.id]);if(b&&t.a){const d=[];if(t.f-b[0]>=1)d.push('cibo +'+Math.round(t.f-b[0]));if(t.w-b[1]>=1)d.push('acqua +'+Math.round(t.w-b[1]));if(t.hp-b[2]>=1)d.push('vita +'+Math.round(t.hp-b[2]));if(t.wp>b[3])d.push('nuova arma');const k=plans[t.id].k,L={forage:'Hai cercato provviste',drink:'Hai bevuto',rest:'Ti sei riposato',loot:'Hai saccheggiato',hide:'Ti sei nascosto',amb:'Sei in imboscata',trap:'Trappola piazzata',obs:'Hai osservato',move:'Ti sei spostato',atk:'Hai attaccato',betray:'Hai tradito',prop:'Hai proposto un\'alleanza'}[k]||'Fatto';const tx=L+(d.length?': '+d.join(', '):(k==='forage'||k==='drink'||k==='loot'?': niente di utile qui':''));HG.ts.push(NB(t)+' · '+tx);hgL('stat',tx,t.z,[t.id])}});
   G.T.filter(t=>t.a&&G.zc.includes(t.z)).forEach(t=>{t.hp-=35;if(t.hp<=0)hgKill(t,null,"<b>"+esc(t.n)+"</b> è rimasto in una zona chiusa e non ne è uscito.")});
   if(ph>=2){const seen=new Set();G.T.filter(t=>t.a&&t.g).forEach(t=>{const k=t.g+":"+t.z;if(seen.has(k))return;const al=G.T.filter(x=>x.a&&x.g===t.g&&x.z===t.z);if(al.length>=2&&hgR()<0.45){seen.add(k);const s=hgSh(al);hgDlg(s[0],s[1],0,t.z)}})}
   if(ph===1)G.T.filter(t=>t.a).forEach(t=>{if(hgR()<Math.min(0.28,0.03+t.pop)){const g=hgP(HGIFT);hgEv({t:"gift",a:t.id});hgL("sp",hgF(hgT("sp",X.sp),t,null,g[0]),t.z,[t.id]);if(g[1]==="w")t.w=100;else if(g[1]==="f")t.f=100;else if(g[1]==="h")t.hp=Math.min(100,t.hp+45);else t.wp=Math.max(t.wp,+g[1][1])}});
@@ -3114,7 +3116,7 @@ function hgPanel(){
   const G=HG.g;
   if(G.over){const al=G.T.slice().sort((a,b)=>(b.a?1e9:b.dd)-(a.a?1e9:a.dd));return'<div class="hpan"><h3>Fine dei giochi</h3><p>'+(G.win?'🏆 <b>'+esc(G.win.n)+'</b> · Distretto '+G.win.d+' · '+G.win.k+' uccisioni':'Nessun vincitore.')+'</p><button class="hbig" data-hg="new">Nuova partita</button></div>'}
   if(G.hq.length){const t=G.T[G.hq[0]],here=G.T.filter(x=>x.a&&x.z===t.z&&x!==t),al=here.filter(x=>t.g&&x.g===t.g),fo=here.filter(x=>!(t.g&&x.g===t.g)),adj=HADJ[t.z];
-    let h='<div class="hpan"><h3>Tocca a <span style="color:hsl('+hgHue(t,G.nd)+' 70% 60%)">'+esc(t.n)+'</span> <small>Distretto '+t.d+'</small></h3><div class="hst">'+hgBar('Vita',t.hp)+hgBar('Cibo',t.f)+hgBar('Acqua',t.w)+'</div><p class="hsub">'+esc(HZ[t.z].n)+(G.zc.includes(t.z)?' · <b style="color:#e5675c">ZONA CHIUSA, esci!</b>':'')+' · Arma: '+['nessuna','sasso/bastone','coltello/ascia','arco/balestra'][t.wp]+'</p>';
+    let h='<div class="hpan"><h3>Tocca a <span style="color:hsl('+hgHue(t,G.nd)+' 70% 60%)">'+esc(t.n)+'</span> <small>Distretto '+t.d+'</small></h3><div class="hst">'+hgBar('Vita',t.hp)+hgBar('Cibo',t.f)+hgBar('Acqua',t.w)+'</div><p class="hsub">'+esc(HZ[t.z].n)+(G.zc.includes(t.z)?' · <b style="color:#e5675c">ZONA CHIUSA, esci!</b>':'')+' · Arma: '+['nessuna','sasso/bastone','coltello/ascia','arco/balestra'][t.wp]+'</p><p class="hsub">Qui: cibo '+['scarso','discreto','abbondante'][HZ[t.z].f]+' · acqua '+(HZ[t.z].w?'sì':'no')+(G.lz[t.z]>0?' · bottino da saccheggiare':'')+'</p>';
     if(G.haz)h+='<p class="hsub" style="color:#e5675c">⚠ '+esc(HHAZ[G.haz.t][0])+' sta per colpire '+esc(HZ[G.haz.z].s)+'.</p>';
     h+='<p class="hsub">Qui con te: '+(here.length?here.map(x=>'<b>'+esc(x.n)+'</b>'+(x.g&&x.g===t.g?' (alleato)':'')).join(', '):'nessuno')+'</p>';
     if(t.prop.length){t.prop.forEach(pid=>{const p=G.T[pid];if(p&&p.a&&p.z===t.z&&!p.g&&!t.g)h+='<div class="hpr"><b>'+esc(p.n)+'</b> ti propone un’alleanza <button data-hg="acc" data-u="'+pid+'">Accetta</button><button data-hg="rif" data-u="'+pid+'">Rifiuta</button></div>'})}
@@ -3122,7 +3124,7 @@ function hgPanel(){
     else if(HG.sub==='atk'||HG.sub==='prop')h+='<div class="hch">'+(HG.sub==='atk'?fo.concat(al):fo.filter(x=>!x.g)).map(x=>'<button data-hg="do" data-k="'+HG.sub+'" data-to="'+x.id+'">'+esc(x.n)+'</button>').join('')+'<button data-hg="sub" data-u="">‹ indietro</button></div>';
     else{h+='<div class="hch">';
       if(HZ[t.z].w)h+='<button data-hg="do" data-k="drink">💧 Bevi</button>';
-      h+='<button data-hg="do" data-k="loot">'+(G.lz[t.z]>0?'🎒 Saccheggia':'🌰 Cerca cibo')+'</button><button data-hg="do" data-k="forage">🍞 Cerca provviste</button><button data-hg="do" data-k="hide">🫥 Nasconditi</button><button data-hg="do" data-k="rest">💤 Riposa</button><button data-hg="do" data-k="obs">👁 Osserva</button><button data-hg="do" data-k="amb">🗡 Imboscata</button><button data-hg="do" data-k="trap">🪤 Trappola</button><button data-hg="sub" data-u="move">🚶 Spostati…</button>';
+      h+=(G.lz[t.z]>0?'<button data-hg="do" data-k="loot">🎒 Saccheggia</button>':'')+'<button data-hg="do" data-k="forage">🍞 Cerca provviste</button><button data-hg="do" data-k="hide">🫥 Nasconditi</button><button data-hg="do" data-k="rest">💤 Riposa</button><button data-hg="do" data-k="obs">👁 Osserva</button><button data-hg="do" data-k="amb">🗡 Imboscata</button><button data-hg="do" data-k="trap">🪤 Trappola</button><button data-hg="sub" data-u="move">🚶 Spostati…</button>';
       if(fo.length)h+='<button data-hg="sub" data-u="atk">⚔ Attacca…</button>';
       if(fo.filter(x=>!x.g).length&&!t.g)h+='<button data-hg="sub" data-u="prop">🤝 Alleanza…</button>';
       if(al.length)h+='<button data-hg="do" data-k="betray" data-to="'+al[0].id+'">🗡 Tradisci '+esc(al[0].n)+'</button>';
@@ -3163,7 +3165,7 @@ function showHG(){
     else if(m==='sub'){HG.sub=b.dataset.u;hgPaint()}
     else if(m==='rec'){openSheet('<h3 style="margin:0 0 8px;font-size:20px">Cronaca dei giorni</h3>'+G.log.filter(l=>l.k==='rec').reverse().map(l=>'<div class="hl rec">'+l.txt+'</div>').join(''))}
     else if(m==='acc'||m==='rif'){const t=G.T[G.hq[0]],p=G.T[+b.dataset.u];if(m==='acc'&&p&&p.a&&!p.g&&!t.g)hgAlly(p,t);t.prop=t.prop.filter(x=>x!==+b.dataset.u);hgPaint()}
-    else if(m==='do'){const t=G.hq.shift();G.hc[t]={k:b.dataset.k,z:b.dataset.z!=null?+b.dataset.z:undefined,to:b.dataset.to!=null?+b.dataset.to:undefined};G.T[t].prop=[];HG.sub='';if(!G.hq.length){hgRound();}hgPaint()}};
+    else if(m==='do'){const t=G.hq.shift();G.hc[t]={k:b.dataset.k,z:b.dataset.z!=null?+b.dataset.z:undefined,to:b.dataset.to!=null?+b.dataset.to:undefined};G.T[t].prop=[];HG.sub='';if(!G.hq.length){hgRound();if(HG.ts&&HG.ts.length)toast(HG.ts[HG.ts.length-1].replace(/<[^>]+>/g,''))}hgPaint()}};
   hgPaint()}
 /* ---------- Lavoro ---------- */
 const JB={d:null,cat:'all',st:'new',busy:false,err:'',k:lget('flat_jobs')||{}};
@@ -3198,6 +3200,7 @@ function showJobs(){
   if(!JB.d){const c=lget('flat_jobsd');if(c)JB.d=c}
   jbPaint();jbLoad(false)}
 function showApps(){
+  {const rr=$('#root');rr.onclick=null;rr.oninput=null;clearInterval(HG.auto);HG.auto=0}
   $('#root').innerHTML='<header class="top">'+backBtn+'<div class="ttl">App</div><div class="hbtns"><button class="pill" data-act="hubvoice">Voce</button></div></header><div class="apps"><div class="agrid">'+
     Object.keys(APPL).map(k=>'<button class="atile '+'t-'+k+'" data-app="'+k+'">'+APPIC[k]+APPL[k].n+'</button>').join('')+'<button class="atile t-stile" data-stile="1"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1.1-1.5-1.1-2.6 0-.9.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8.2-9-8.2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15.5" cy="7.5" r="1"/></svg>Cambia stile</button><button class="atile t-lavoro" data-lavoro="1"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 12h18"/></svg>Lavoro</button><button class="atile t-giochi" data-giochi="1"><svg viewBox="0 0 24 24"><rect x="3" y="7.5" width="18" height="10" rx="5"/><path d="M8 10.5v4M6 12.5h4"/><circle cx="15.5" cy="11.5" r=".8"/><circle cx="17.8" cy="13.5" r=".8"/></svg>Minigiochi</button>'+
     '</div><div class="ahint">'+(/Android/i.test(navigator.userAgent)?'Aprono le app installate sul telefono. Se non partono, controlla che l’app sia installata. Se non partono, usa il launcher.':'Da PC aprono le versioni web.')+'</div></div>';
@@ -3269,7 +3272,7 @@ async function moveCommand(raw){
   if(!w.d)return'Per una task dimmi il giorno di scadenza.';
   const x=a.o.x;commit('task','[data-hl="t-'+x.id+'"]',()=>{x.due=w.d;tkPut(x);if($('#tkb'))paintTk()});
   return'Scadenza della task "'+x.t+'": '+tkDue(w.d).toLowerCase()+'.'}
-document.getElementById('vtag').textContent='v130'+(window.FLAAndroid&&FLAAndroid.ver?' · L'+FLAAndroid.ver():'');
+document.getElementById('vtag').textContent='v131'+(window.FLAAndroid&&FLAAndroid.ver?' · L'+FLAAndroid.ver():'');
 /* ---------- Parla con me (dall'hub) ---------- */
 /* ---------- cervello: impara le parole che gli insegni ---------- */
 let MEM=lget('flat_mem')||[],BR=lget('flat_brain')||[],brainPend='',brTs=lget('flat_brain_ts')||0,brT=null,brSync='off';
