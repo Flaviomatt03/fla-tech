@@ -1,0 +1,16 @@
+name: Tieni vivo il database
+on:
+  schedule:
+    - cron: '0 6 * * *'   # ogni giorno alle 7:00 italiane (6:00 UTC)
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Richiesta a Supabase
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "apikey: sb_publishable_R9_RbipThFZeRNI4RYqDyg_pMgEts9u" \
+            "https://luerktuxluvftrkixbzk.supabase.co/rest/v1/ai_usage?select=*&limit=1")
+          echo "Supabase ha risposto: $code"
+          test "$code" -lt 500
