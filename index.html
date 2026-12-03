@@ -2197,6 +2197,14 @@ const APPIC={gmail:'<svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" heig
  sveglia:'<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M5 5L3 7M19 5l2 2"/></svg>',
  playstore:'<svg viewBox="0 0 24 24"><path d="M5.5 3.8v16.4a.8.8 0 0 0 1.2.7L19.5 13a1 1 0 0 0 0-1.7L6.7 3.1a.8.8 0 0 0-1.2.7z"/><path d="M5.7 4.2l8.2 8-8.2 7.8M13.9 12.2l2.6-2.6"/></svg>',
  claude:'<svg viewBox="0 0 24 24"><path d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6L6 18"/></svg>'};
+function updSheet(){openSheet('<h3 style="margin:0 0 4px;font-size:20px">Aggiornamenti</h3><div class="mfix" style="flex-direction:column"><button data-act="doupd">Aggiorna FLA-Tech</button><button data-act="sbwake">Sveglia Supabase</button></div><div id="sbres" class="mmsg" style="display:none"></div>')}
+async function sbWake(){
+  const r=$('#sbres');if(!r)return;r.style.display='block';r.textContent='Chiamo Supabase…';
+  try{const c=new AbortController(),to=setTimeout(()=>c.abort(),12000);
+    const x=await fetch(SB+'/rest/v1/ai_usage?select=*&limit=1',{headers:{apikey:KEY},signal:c.signal});clearTimeout(to);
+    if(x.status<500)r.textContent='Supabase è sveglio e risponde (codice '+x.status+'). Attività registrata: la pausa per inattività riparte da zero.';
+    else r.innerHTML='Supabase risponde con un errore ('+x.status+'): il progetto potrebbe essere in pausa o in riavvio. Una chiamata da qui non può riattivarlo: apri la dashboard e premi Restore project, oppure chiedimelo in chat.<div class="mfix"><button data-act="sbdash">Apri la dashboard</button></div>'}
+  catch(e){r.innerHTML='Nessuna risposta: il progetto sembra in pausa. Una chiamata da qui non può riattivarlo: apri la dashboard e premi Restore project, oppure chiedimelo in chat.<div class="mfix"><button data-act="sbdash">Apri la dashboard</button></div>'}}
 async function hardUpdate(){const b=$('#up-app');if(b)b.classList.add('spin');toast('Aggiorno FLA-Tech…');
   try{const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();const ks=await caches.keys();for(const k of ks)await caches.delete(k)}catch(e){}
   try{if(window.FLAAndroid&&typeof FLAAndroid.checkUpdate==='function')FLAAndroid.checkUpdate()}catch(e){}
@@ -2830,7 +2838,7 @@ async function moveCommand(raw){
   if(!w.d)return'Per una task dimmi il giorno di scadenza.';
   const x=a.o.x;commit('task','[data-hl="t-'+x.id+'"]',()=>{x.due=w.d;tkPut(x);if($('#tkb'))paintTk()});
   return'Scadenza della task "'+x.t+'": '+tkDue(w.d).toLowerCase()+'.'}
-document.getElementById('vtag').textContent='v123'+(window.FLAAndroid&&FLAAndroid.ver?' · L'+FLAAndroid.ver():'');
+document.getElementById('vtag').textContent='v124'+(window.FLAAndroid&&FLAAndroid.ver?' · L'+FLAAndroid.ver():'');
 /* ---------- Parla con me (dall'hub) ---------- */
 /* ---------- cervello: impara le parole che gli insegni ---------- */
 let MEM=lget('flat_mem')||[],BR=lget('flat_brain')||[],brainPend='',brTs=lget('flat_brain_ts')||0,brT=null,brSync='off';
@@ -3375,7 +3383,10 @@ document.addEventListener('click',async e=>{
   else if(a==='task')openApp(t,'task');
   else if(a==='music')openApp(t,'music');
   else if(a==='apps')openApp(t,'apps');
-  else if(a==='refresh'){closeDd();hardUpdate()}
+  else if(a==='refresh'){closeDd();updSheet()}
+  else if(a==='doupd'){closeSheet();hardUpdate()}
+  else if(a==='sbwake')sbWake()
+  else if(a==='sbdash')window.open('https://supabase.com/dashboard/project/luerktuxluvftrkixbzk','_blank','noopener')
   else if(a==='clock')openClock();
   else if(a==='torch')torchSet();
   else if(a==='toapps')showApps();
